@@ -1,7 +1,7 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a snap cage with spherical seats and rounded lips. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"
@@ -63,6 +63,15 @@
               "maximum": 20,
               "unit": "mm",
               "description": "Use the measured diameter of the loose balls."
+            },
+            "clearance_offset": {
+              "type": "number",
+              "title": "Clearance Offset",
+              "default": 0,
+              "minimum": -0.35,
+              "maximum": 0.5,
+              "unit": "mm",
+              "description": "Added per side to race, pocket and cage gaps. Positive loosens, negative tightens. Start at 0.10 mm if parts bind. Each gap stops at its own limit."
             },
             "layout": {
               "type": "string",
@@ -126,7 +135,7 @@
                   "eq": false
                 }
               },
-              "x-solidcraft-section": "Clearance per side"
+              "x-solidcraft-section": "Base clearances per side"
             },
             "pocket_clearance": {
               "type": "number",

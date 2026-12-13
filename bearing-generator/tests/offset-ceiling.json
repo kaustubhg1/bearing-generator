@@ -1,0 +1,28 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "clearance_offset": 0.5,
+    "layout": "cage",
+    "D": 24,
+    "d": 8,
+    "ball": 3
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "race_clearance": 0.35,
+        "pocket_clearance": 0.36,
+        "side_clearance": 0.605,
+        "limited_gaps": [
+          "race",
+          "pocket",
+          "cage"
+        ],
+        "cage_wall": 0.8
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

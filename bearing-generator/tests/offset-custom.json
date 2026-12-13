@@ -1,0 +1,26 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "advanced": true,
+    "lip_opening": 3.8,
+    "clearance": 0.12,
+    "cage_clearance": 0.3,
+    "pocket_clearance": 0.24,
+    "clearance_offset": -0.05,
+    "layout": "cage"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "race_clearance": 0.07,
+        "pocket_clearance": 0.19,
+        "side_clearance": 0.25,
+        "opening": 3.8,
+        "limited_gaps": []
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

@@ -11,6 +11,8 @@ struct Bearing {
     bore: f64,
     pitch: f64,
     gap: f64,
+    offset: f64,
+    limited: Vec<&'static str>,
     groove: f64,
     ball: f64,
     width: f64,
@@ -34,33 +36,67 @@ impl Bearing {
         let outside = number("D", 40.)? / 2.;
         let bore = number("d", 20.)? / 2.;
         let ball = number("ball", 4.)?;
-        let groove = ball / 2. + number("clearance", 0.025)?;
+        // All three fits are radial. Keep the nominal bore, OD and lip width
+        // independent of print compensation. Report any clipped values to the UI.
+        let offset = p["clearance_offset"].as_f64().unwrap_or(0.);
+        let mut limited = Vec::new();
+        let mut adjust = |name: &'static str, base: f64, low: f64, high: f64| {
+            let requested = base + offset;
+            let applied = requested.clamp(low, high);
+            if (applied - requested).abs() > 1e-9 {
+                limited.push(name);
+            }
+            applied
+        };
+        let race = adjust("race", number("clearance", 0.025)?, 0.01, 0.35);
+        let groove = ball / 2. + race;
         let width = 2.14 * ball;
-        let side = number("cage_clearance", 0.4)?;
         let min_wall = (0.20 * ball).max(0.8);
-        let min_gap = (0.54 * ball).max(min_wall + 2. * side);
         let max_gap = (0.67 * ball).min(2. * groove * FRAC_1_SQRT_2 - 0.1);
-        if min_gap > max_gap + 1e-9 {
+        let base_side = number("cage_clearance", 0.4)?;
+        let max_side = (max_gap - min_wall) / 2.;
+        if base_side > max_side + 1e-9 {
             return Err(invalid(
                 "cage_clearance",
                 format!(
                     "Cage wall is too thin. Set cage clearance to {:.2} mm or less.",
-                    ((max_gap - min_wall) * 50.).floor() / 100.
+                    (max_side * 100. + 1e-9).floor() / 100.
                 ),
             ));
         }
-
+        let base_pocket = number("pocket_clearance", 0.18)?;
+        let max_pocket = 0.12 * ball;
+        if base_pocket > max_pocket + 1e-9 {
+            return Err(invalid(
+                "pocket_clearance",
+                format!(
+                "Use at most {max_pocket:.3} mm pocket clearance to leave material at the clips."),
+            ));
+        }
+        let allowance = adjust("pocket", base_pocket, 0.01, max_pocket);
         // A shoulder thickness of zero lets the corresponding ring follow the
         // envelope. One pinned wall fixes the pitch, two also fix the gap.
         let inner = p["t_i"].as_f64().unwrap_or(0.);
         let outer = p["t_o"].as_f64().unwrap_or(0.);
         let span = outside - bore;
-        let auto_gap = (0.55 * ball).max(min_gap);
-        let gap = if inner > 0. && outer > 0. {
-            span - inner - outer
+        let pinned = inner > 0. && outer > 0.;
+        let fixed_gap = span - inner - outer;
+        // A pinned pair cannot widen its shoulders to accommodate extra cage play.
+        let side_limit = if pinned {
+            ((fixed_gap - min_wall) / 2.).clamp(0.05, max_side)
         } else {
-            auto_gap
+            max_side
         };
+        if pinned && base_side > side_limit + 1e-9 {
+            return Err(invalid(
+                "t_o",
+                "Set one race thickness to 0 to make room for the cage.",
+            ));
+        }
+        let side = adjust("cage", base_side, 0.05, side_limit);
+        let min_gap = (0.54 * ball).max(min_wall + 2. * side);
+        let auto_gap = (0.55 * ball).max(min_gap);
+        let gap = if pinned { fixed_gap } else { auto_gap };
         if gap < min_gap - 1e-9 || gap > max_gap + 1e-9 {
             return Err(invalid("t_o","These race thicknesses do not fit. Turn off Advanced settings or set both race values to 0."));
         }
@@ -99,12 +135,6 @@ impl Bearing {
             return Err(invalid(key,format!(
                 "Set {name} race to 0 for automatic sizing. The selected thickness leaves too little room.")));
         }
-        let allowance = number("pocket_clearance", 0.18)?;
-        if allowance > ball * 0.09 + 1e-9 {
-            return Err(invalid("pocket_clearance",format!(
-                "Use at most {:.3} mm pocket clearance for this size to leave material at the clips.",
-                ball * 0.09)));
-        }
         let pocket = ball / 2. + allowance;
         // Use a full diametral measurement here, independent of radial clearances.
         // A zero value selects automatic scaling when the ball size changes.
@@ -141,6 +171,8 @@ impl Bearing {
             bore,
             pitch,
             gap,
+            offset,
+            limited,
             groove,
             ball,
             width,
@@ -270,7 +302,10 @@ impl Bearing {
             "radius":x-w/2.,"height":top-base+2.,"operation":"cut","targets":[CAGE]}),
         )?;
         self.round_seat(lip, lip_z)?;
-        for (name, y) in [("Left relief", -0.9 * b), ("Right relief", 0.9 * b)] {
+        // Move slots outward for oversized pockets to preserve the clip web.
+        // Even at the limit, their outer edges stay within the 1.10*b spacing budget.
+        let relief = 0.9 * b + (self.pocket - 0.59 * b).max(0.);
+        for (name, y) in [("Left relief", -relief), ("Right relief", relief)] {
             run(
                 "solid.box",
                 json!({"name":name,"corner":[x-1.25*b,y-0.085*b,-0.48*b],
@@ -331,6 +366,14 @@ pub fn hints(p: &Value) -> Value {
     match Bearing::size(p) {
         Ok(b) => {
             let mut patch = json!({"ball":{"hint":format!("{} balls · Bearing width {:.2} mm",b.count,b.width)}});
+            let notice = if b.limited.is_empty() {
+                String::new()
+            } else {
+                format!(" · At limit: {}", b.limited.join(", "))
+            };
+            patch["clearance_offset"] = json!({"hint":format!(
+                "Race {:.3} · Pocket {:.3} · Cage {:.3} mm per side{}",
+                b.groove-b.ball/2., b.pocket-b.ball/2., (b.gap-b.wall)/2., notice)});
             if p["advanced"] == true {
                 patch["lip_opening"] = json!({"hint":if b.opening >= b.ball {
                     "No snap retention at this width.".to_string()
@@ -382,6 +425,8 @@ pub fn generate(p: &Value) -> Result<Value> {
     }
     Ok(
         json!({"balls":b.count,"ball_diameter":b.ball,"pitch_diameter":2.*b.pitch,
+        "clearance_offset":b.offset,"limited_gaps":b.limited,
+        "race_clearance":b.groove-b.ball/2.,"pocket_clearance":b.pocket-b.ball/2.,
         "t_i":b.inner_wall(),"t_o":b.outer_wall(),"width":b.width,"groove_radius":b.groove,"shoulder_gap":b.gap,"cage_wall":b.wall,
         "side_clearance":(b.gap-b.wall)/2.,"pocket_radius":b.pocket,"lip_radius":0.09*b.ball,"opening":b.opening,"layout":layout}),
     )
