@@ -15,6 +15,18 @@ Generate a Conrad deep groove ball bearing in SolidCraft. Enter the outer diamet
 
 To resize, undo the generation step or start a new design. Previously saved solids keep their dimensions.
 
+## Parameter diagrams
+
+The dimension and lip-opening diagrams use the default 40 × 20 mm bearing with 4 mm balls. The clearance section uses a **+0.20 mm** offset to make the gaps easier to see.
+
+![Bearing face and section showing outer diameter, bore, ball diameter, ball count and both race thicknesses](docs/parameters/bearing-dimensions.png)
+
+![Section showing the three per-side clearances adjusted by Clearance Offset](docs/parameters/bearing-clearances.png)
+
+![Cage section showing the full opening between the retaining lips](docs/parameters/bearing-lip-opening.png)
+
+![SolidCraft previews of the four output options and a list of the advanced settings](docs/parameters/bearing-output-settings.png)
+
 ## Size the bearing
 
 For a 41 mm bearing, change just **Outer diameter** to **41**. The default 20 mm bore and 4 mm balls stay the same. Each race grows by 0.25 mm and the cage follows the new ball positions.
