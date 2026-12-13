@@ -33,6 +33,9 @@ def main():
         for path in files:
             record = zipfile.ZipInfo(path.relative_to(PLUGIN).as_posix())
             archive.writestr(record, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+        for name in ("LICENSE", "NOTICE"):
+            record = zipfile.ZipInfo(name)
+            archive.writestr(record, (ROOT / name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     run(cli, "plugin", "check", output)
     print(output)
 

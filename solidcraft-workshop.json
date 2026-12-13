@@ -4,7 +4,7 @@
   "name": "Bearing Generator",
   "kind": "plugin",
   "version": "0.2.2",
-  "licence": "MIT",
+  "licence": "Apache-2.0",
   "min_app_version": "0.61.0",
   "summary": "Generate 3D-printable Conrad deep-groove ball bearings with adjustable clearances and ball count.",
   "description": "README.md",

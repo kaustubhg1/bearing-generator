@@ -124,3 +124,7 @@ python build.py
 This compiles the WebAssembly component, runs the host checks and test cases, then verifies the release ZIP. For additional bearing types, add a module alongside `src/conrad.rs`, dispatch its command in `src/lib.rs`, and register the new entry in `bearing-generator/plugin.json`.
 
 The [SolidCraft plugin guide](https://docs.solidcraft.io/dev/plugins.html) describes the host interface. The bundled [WIT contract](https://github.com/tangency-labs/solidcraft/blob/v0.61.0/crates/craft-plugin/wit/plugin.wit) is from SolidCraft 0.61.0 and is covered by [its MIT license](wit/LICENSE-MIT).
+
+## License
+
+Bearing Generator is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
