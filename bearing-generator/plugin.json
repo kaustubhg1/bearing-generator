@@ -1,7 +1,7 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a snap cage with spherical seats and rounded lips. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"
@@ -103,7 +103,21 @@
             "advanced": {
               "type": "boolean",
               "title": "Advanced settings",
-              "description": "Adjust the snap fit, print clearances and race thicknesses."
+              "description": "Adjust the ball count, snap fit, print clearances and race thicknesses."
+            },
+            "ball_count": {
+              "type": "integer",
+              "title": "Ball Count",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 48,
+              "description": "Use 0 for automatic sizing. The chosen count sets the number of evenly spaced balls and cage pockets.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              }
             },
             "lip_opening": {
               "type": "number",

@@ -8,7 +8,7 @@ Generate a Conrad deep groove ball bearing in SolidCraft. Enter the outer diamet
 
 ## Quick start
 
-1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.2.1.zip` release asset.
+1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.2.2.zip` release asset.
 2. In an empty design, select **Model → Bearing Generator**.
 3. Enter **Outer diameter**, **Bore** and **Ball diameter**. Leave **Clearance Offset** at 0 for the original fit, or try **+0.10 mm** if the printed parts bind.
 4. Choose **Assembly** for the three parts, **Assembly with balls** to check the fit, **Print layout** for a flat 3MF export, or **Cage only** for a test print.
@@ -43,7 +43,9 @@ If the balls are difficult to press in but roll freely once seated, adjust **Lip
 
 ## Advanced settings
 
-Turn on **Advanced settings** for manual race dimensions, lip opening and printer clearances. Turning it off restores automatic sizing and the default base gaps. Clearance Offset stays active in both modes.
+Turn on **Advanced settings** for ball count, manual race dimensions, lip opening and printer clearances. Turning it off restores automatic sizing and the default base gaps. Clearance Offset stays active in both modes.
+
+**Ball Count** sets the number of evenly spaced pockets in the cage and the number of balls in **Assembly with balls**. Leave it at 0 for automatic sizing. The form shows the range for your dimensions, based on room to load the balls and space between the cage slots. For the default 40 × 20 mm bearing with 4 mm balls, choose 3 to 9. Use the same count when generating a replacement cage.
 
 **Inner race** and **Outer race** measure radial thickness at the flat shoulders. Zero means automatic. Set just one thickness to move the ball path while the other ring adjusts. To keep both thicknesses fixed, enter both. For example, a 52 mm bearing with a 24 mm bore and 6 mm balls can use a 5 mm inner race and a 5.7 mm outer race.
 
@@ -94,9 +96,9 @@ The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-ge
 
 ## Geometry and checks
 
-Each race uses a fully constrained, closed section revolved 360° about Z. A circular groove blends into tangent 45° flanks. Bearing width is 2.14 times ball diameter. The default width is 8.56 mm, the pitch diameter is 30 mm and the cage wall is 1.4 mm. Pocket count is a conservative estimate based on room to cluster the balls and room between clip slots. It is limited to 4–48.
+Each race uses a fully constrained, closed section revolved 360° about Z. A circular groove blends into tangent 45° flanks. Bearing width is 2.14 times ball diameter. The default width is 8.56 mm, the pitch diameter is 30 mm and the cage wall is 1.4 mm. Automatic ball count is a conservative estimate based on room to cluster the balls and room between clip slots. It is limited to 4–48.
 
-Tested with SolidCraft 0.61.0. All 34 host tests passed, including resizing to 39 and 41 mm, changing the bore or ball size, and resetting manual values. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The 40 and 41 mm print layouts each have three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
+Tested with SolidCraft 0.61.0. All 38 host tests passed, including resizing to 39 and 41 mm, changing the bore or ball size, and resetting manual values. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The 40 and 41 mm print layouts each have three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
 
 ## Build from source
 

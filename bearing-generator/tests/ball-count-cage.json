@@ -1,0 +1,18 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "advanced": true,
+    "ball_count": 3,
+    "layout": "cage"
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "balls": 3
+      }
+    },
+    "model": {
+      "body_count": 1
+    }
+  }
+}

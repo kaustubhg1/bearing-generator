@@ -20,6 +20,7 @@ struct Bearing {
     pocket: f64,
     opening: f64,
     count: usize,
+    max_count: usize,
 }
 
 impl Bearing {
@@ -162,10 +163,19 @@ impl Bearing {
         let load = (2.6 * pitch / (1.05 * ball) + 1e-10).floor() as usize;
         let spacing =
             (PI / (1.10 * ball / (pitch - wall / 2.)).min(1.).asin() + 1e-10).floor() as usize;
-        let count = load.min(spacing).min(48);
-        if count < 4 {
+        let max_count = load.min(spacing).min(48);
+        if max_count < 4 {
             return Err(invalid("D","Pitch circle too small for four pockets. Increase D and d together or reduce ball size."));
         }
+        let requested_count = p["ball_count"].as_u64().unwrap_or(0);
+        let count = match requested_count {
+            0 => max_count,
+            3..=48 if requested_count <= max_count as u64 => requested_count as usize,
+            _ => return Err(invalid(
+                "ball_count",
+                format!("Use 0 for automatic sizing or choose 3 to {max_count} balls for these dimensions."),
+            )),
+        };
         Ok(Self {
             outside,
             bore,
@@ -180,6 +190,7 @@ impl Bearing {
             pocket,
             opening,
             count,
+            max_count,
         })
     }
 
@@ -375,6 +386,9 @@ pub fn hints(p: &Value) -> Value {
                 "Race {:.3} · Pocket {:.3} · Cage {:.3} mm per side{}",
                 b.groove-b.ball/2., b.pocket-b.ball/2., (b.gap-b.wall)/2., notice)});
             if p["advanced"] == true {
+                patch["ball_count"] = json!({"hint":format!(
+                    "0 uses {} balls automatically. Manual range is 3 to {}.",
+                    b.max_count, b.max_count)});
                 patch["lip_opening"] = json!({"hint":if b.opening >= b.ball {
                     "No snap retention at this width.".to_string()
                 } else {format!("Opening {:.2} mm · 0 for automatic",b.opening)}});

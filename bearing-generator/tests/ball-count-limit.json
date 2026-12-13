@@ -1,0 +1,11 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "advanced": true,
+    "ball_count": 10
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "choose 3 to 9 balls"
+  }
+}
