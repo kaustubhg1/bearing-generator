@@ -2,3 +2,5 @@
 /package/target/
 /bearing-generator/*.wasm
 /*.zip
+/bearing-generator/icons/
+/bearing-generator/views/

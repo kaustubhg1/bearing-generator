@@ -1,0 +1,23 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "thrust-ball",
+    "layout": "balls",
+    "advanced": true,
+    "ball_count": 8,
+    "washer_thickness": 3,
+    "cage_opening_diameter": 3.6
+  },
+  "expect": {
+    "model": {
+      "body_count": 11
+    },
+    "reply": {
+      "result": {
+        "balls": 8,
+        "height": 8.88,
+        "cage_opening_diameter": 3.6
+      }
+    }
+  }
+}

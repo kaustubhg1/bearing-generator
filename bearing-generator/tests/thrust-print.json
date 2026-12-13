@@ -1,0 +1,19 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "thrust-ball",
+    "layout": "print"
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "layout": "print",
+        "outer_diameter": 40,
+        "bore": 20
+      }
+    }
+  }
+}

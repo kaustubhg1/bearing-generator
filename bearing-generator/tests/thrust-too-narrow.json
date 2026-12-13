@@ -1,0 +1,11 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "thrust-ball",
+    "D": 29
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "at least"
+  }
+}

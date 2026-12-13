@@ -1,35 +1,74 @@
 # Bearing Generator
 
-Generate a Conrad deep groove ball bearing in SolidCraft. Enter the outer diameter, bore and ball diameter. Bearing Generator sizes both races and the snap cage, then shows the number of balls and bearing width.
+Design printable **Conrad deep-groove** and **single-direction thrust** ball bearings in SolidCraft. Enter the outside diameter, bore and ball diameter. Bearing Generator sizes the races or washers, spaces the balls and builds a matching cage.
 
 [Download the plugin](https://github.com/kaustubhg1/bearing-generator/releases/latest) · [Inspiration and assembly video](https://www.youtube.com/watch?v=NIIVZcgJWPs)
 
-| Assembly with balls | Print layout |
+| Deep groove · outer race hidden | Thrust · upper washer hidden |
 |---|---|
-| ![Assembled bearing with the balls visible](bearing-generator/views/balls.png) | ![Inner race, outer race and snap cage in print layout](bearing-generator/views/print.png) |
+| ![Snap cage and inner race](images/inside.png) | ![Thrust cage seated over the balls](images/views/thrust-open.png) |
+
+[Release notes](CHANGELOG.md) · [Thrust assembly](#thrust-ball-bearing) · [Deep-groove sizing](#deep-groove-ball-bearing)
 
 ## Quick start
 
-1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.2.2.zip` release asset.
-2. In an empty design, select **Model → Bearing Generator**.
+1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.3.3.zip` release asset.
+2. In an empty design, select **Model → Bearing Generator** and choose a **Bearing Type**.
 3. Enter **Outer diameter**, **Bore** and **Ball diameter**. Leave **Clearance Offset** at 0 for the original fit, or try **+0.10 mm** if the printed parts bind.
 4. Choose **Assembly** for the three parts, **Assembly with balls** to check the fit, **Print layout** for a flat 3MF export, or **Cage only** for a test print.
 
 To resize, undo the generation step or start a new design. Previously saved solids keep their dimensions.
 
-## Parameter diagrams
+## Inspect the preview
+
+Choose **Assembly with balls** to see the rolling elements. Uncheck **Preview outer race** to inspect the radial cage, or **Preview upper washer** to look down into the thrust bearing. Hide the cage to see the grooves. Each race or washer has its own checkbox.
+
+These controls sit below **Output**. They affect only the live preview. **Run** builds every part in the selected output, even if you hid it. **Cage only** always shows the cage. SolidCraft tints new geometry yellow during live preview. The **Bearing Type** menu shows full-color examples.
+
+## Thrust ball bearing
+
+| Assembled | Exploded |
+|---|---|
+| ![Both grooved washers enclosing the balls and cage](images/views/thrust-assembly.png) | ![Top washer, cage, balls and bottom washer in assembly order](images/thrust-exploded.png) |
+
+The default 40 × 20 mm bearing has sixteen 4 mm balls on a 30 mm pitch circle and an assembled height of 8.08 mm. Each washer is 2.60 mm thick and the cage is 1.60 mm thick.
+
+| Setting | How to use it |
+|---|---|
+| Clearance Offset | Adjusts groove and wide pocket clearance per side. At zero, these are 0.08 and 0.18 mm respectively. The narrow opening stays fixed. |
+| Ball Count | Under **Advanced settings**, choose 0 for automatic spacing or enter a count in the displayed range (3–16 at the default size). |
+| Washer thickness | Set both washers together. Zero sizes them automatically. |
+| Cage opening diameter | Zero gives 95% of the ball diameter. For a 4 mm ball the default is 3.80 mm and the manual range is 3.40–3.92 mm. A smaller opening gives more overlap. |
+
+### Print and assemble the thrust bearing
+
+1. Choose **Print layout**. Both washer grooves face up. The narrow cage openings face the bed. Check that first-layer flare has not closed the openings.
+2. Place the balls in the lower washer groove. Turn the cage over so its wide pockets face down and lower it onto the balls.
+3. Fit the upper washer groove down. Check by hand that the washers rotate freely.
+
+The narrow opening supports the cage on the balls. Each pocket has a chamfer designed to place contact on the sloped face, away from the sharp rim. Test the fit with **Cage only** before printing the full set.
+
+![Section through the chamfer and a 4 mm ball](images/thrust-seat.png)
+
+## Deep groove ball bearing
+
+| Assembly with balls | Print layout |
+|---|---|
+| ![Assembled deep-groove bearing](images/views/balls.png) | ![Races and snap cage ready for printing](images/views/print.png) |
+
+### Parameter diagrams
 
 The dimension and lip-opening diagrams use the default 40 × 20 mm bearing with 4 mm balls. The clearance section uses a **+0.20 mm** offset to make the gaps easier to see.
 
-![Bearing face and section showing outer diameter, bore, ball diameter, ball count and both race thicknesses](docs/parameters/bearing-dimensions.png)
+![Bearing face and section showing outer diameter, bore, ball diameter, ball count and both race thicknesses](images/parameters/bearing-dimensions.png)
 
-![Section showing the three per-side clearances adjusted by Clearance Offset](docs/parameters/bearing-clearances.png)
+![Section showing the three per-side clearances adjusted by Clearance Offset](images/parameters/bearing-clearances.png)
 
-![Cage section showing the full opening between the retaining lips](docs/parameters/bearing-lip-opening.png)
+![Cage section showing the full opening between the retaining lips](images/parameters/bearing-lip-opening.png)
 
-![SolidCraft previews of the four output options and a list of the advanced settings](docs/parameters/bearing-output-settings.png)
+![SolidCraft previews of the four output options and a list of the advanced settings](images/parameters/bearing-output-settings.png)
 
-## Size the bearing
+### Size the bearing
 
 For a 41 mm bearing, change just **Outer diameter** to **41**. The default 20 mm bore and 4 mm balls stay the same. Each race grows by 0.25 mm and the cage follows the new ball positions.
 
@@ -41,7 +80,7 @@ For a 41 mm bearing, change just **Outer diameter** to **41**. The default 20 mm
 
 If the parts cannot fit, the form suggests a minimum outer diameter. For example, a 20 mm bore and 4 mm balls need at least 32.90 mm with the default clearances.
 
-## Clearance Offset
+### Clearance Offset
 
 Adjust all three running gaps from the main form. Enter the extra space **per side** in millimetres. A positive offset loosens the fit and a negative offset tightens it. The outer diameter, bore, ball diameter and snap opening stay as entered.
 
@@ -55,7 +94,7 @@ These examples use the default 4 mm balls. The form shows the resulting gaps and
 
 If the balls are difficult to press in but roll freely once seated, adjust **Lip opening** instead. Keep the offset the same when printing a replacement cage for an existing bearing.
 
-## Advanced settings
+### Advanced settings
 
 Turn on **Advanced settings** for ball count, manual race dimensions, lip opening and printer clearances. Turning it off restores automatic sizing and the default base gaps. Clearance Offset stays active in both modes.
 
@@ -63,7 +102,7 @@ Turn on **Advanced settings** for ball count, manual race dimensions, lip openin
 
 **Inner race** and **Outer race** measure radial thickness at the flat shoulders. Zero means automatic. Set just one thickness to move the ball path while the other ring adjusts. To keep both thicknesses fixed, enter both. For example, a 52 mm bearing with a 24 mm bore and 6 mm balls can use a 5 mm inner race and a 5.7 mm outer race.
 
-## Tune for your printer
+### Tune for your printer
 
 A **0.2 mm nozzle** is recommended for printing the bearing cage. A **0.4 mm nozzle** should also work.
 
@@ -77,7 +116,7 @@ The plugin adds Clearance Offset to each value under **Base clearances per side*
 
 For a looser race fit, try 0.15 mm ball-to-race clearance. With 4 mm balls this gives R2.15 mm grooves. Use a material that can flex at the cage slots. Check for first-layer flare and remove burrs before assembly.
 
-## Adjust how the balls snap in
+### Adjust how the balls snap in
 
 **Lip opening** is the full gap across the narrowest part of the rounded entrance, in millimetres. Use **Cage only** to print just the cage. Keep the ball diameter and ring dimensions the same as the original bearing.
 
@@ -94,11 +133,11 @@ Each pocket has a spherical seat blended into round lips with a radius of 9% of 
 
 | 3.44 mm opening | 3.80 mm opening |
 |---|---|
-| ![Default opening](docs/detail.png) | ![Wider opening](docs/wide-fit.png) |
+| ![Default opening](images/detail.png) | ![Wider opening](images/wide-fit.png) |
 
 The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-generator/releases/latest) fit the default 40 × 20 mm design with nine 4 mm balls on a 30 mm pitch circle. Each filename gives the entrance width. The SC and 3MF files use the automatic opening. The 41 mm example has a different pitch circle and needs its own cage.
 
-## Assemble
+### Assemble
 
 1. Place the rings flat with the grooves at the same height. Slide the inner race to one side.
 2. Feed the balls through the wide gap and cluster them along the open side. Re-centre the inner race, then space the balls evenly.
@@ -106,13 +145,13 @@ The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-ge
 
 | Slotted cage | Balls seated with the outer race hidden |
 |---|---|
-| ![Nine pockets and paired flex slots](docs/cage-detail.png) | ![Balls in the cage around the inner ring](docs/inside.png) |
+| ![Nine pockets and paired flex slots](images/cage-detail.png) | ![Balls in the cage around the inner ring](images/inside.png) |
 
 ## Geometry and checks
 
 Each race uses a fully constrained, closed section revolved 360° about Z. A circular groove blends into tangent 45° flanks. Bearing width is 2.14 times ball diameter. The default width is 8.56 mm, the pitch diameter is 30 mm and the cage wall is 1.4 mm. Automatic ball count is a conservative estimate based on room to cluster the balls and room between clip slots. It is limited to 4–48.
 
-Tested with SolidCraft 0.61.0. All 38 host tests passed, including resizing to 39 and 41 mm, changing the bore or ball size, and resetting manual values. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The 40 and 41 mm print layouts each have three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
+Tested with SolidCraft 0.61.0. All 50 host tests passed, including resizing to 39 and 41 mm, changing the bore or ball size, and resetting manual values. The default radial assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The 40 and 41 mm print layouts each have three closed meshes. The 3.80 mm entrance also passed the interference check. The default thrust assembly has 19 closed bodies with no overlaps. The preview controls were checked separately from Run. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
 
 ## Build from source
 
@@ -123,7 +162,7 @@ rustup target add --toolchain stable wasm32-unknown-unknown
 python build.py
 ```
 
-This compiles the WebAssembly component, runs the host checks and test cases, then verifies the release ZIP. For additional bearing types, add a module alongside `src/conrad.rs`, dispatch its command in `src/lib.rs`, and register the new entry in `bearing-generator/plugin.json`.
+This compiles the WebAssembly component, runs the host checks and test cases, then verifies the release ZIP. For additional bearing types, add a module alongside `src/conrad.rs`, extend the type selector in `src/lib.rs`, and add its fields to the shared command in `bearing-generator/plugin.json`.
 
 The [SolidCraft plugin guide](https://docs.solidcraft.io/dev/plugins.html) describes the host interface. The bundled [WIT contract](https://github.com/tangency-labs/solidcraft/blob/v0.61.0/crates/craft-plugin/wit/plugin.wit) is from SolidCraft 0.61.0 and is covered by [its MIT license](wit/LICENSE-MIT).
 

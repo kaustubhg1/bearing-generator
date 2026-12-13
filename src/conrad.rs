@@ -222,35 +222,12 @@ impl Bearing {
             json!({"start":[tangent,-a],
             "through":[self.pitch+sign*r,0.],"end":[tangent,a]}),
         )?;
-        Self::finish_profile(&[line, arc])?;
+        super::finish_profile(&[line, arc])?;
         run(
             "solid.revolve",
             json!({"name":format!("Revolve {body}"),"sketch":sketch,
             "axis":"Z","operation":"new","body_name":body}),
         )?;
-        Ok(())
-    }
-
-    fn finish_profile(curves: &[Value]) -> Result<()> {
-        let mut ids = Vec::new();
-        for reply in curves {
-            let curves = reply["created"]["curves"]
-                .as_array()
-                .ok_or_else(|| invalid("profile", format!("Missing curve IDs in {reply}")))?;
-            ids.extend(curves.iter().cloned());
-        }
-        run(
-            "sketch.constraint.fix",
-            json!({"entities":ids,"fixed":true}),
-        )?;
-        let solved = run("sketch.solve", json!({}))?;
-        if solved["dof"] != 0 {
-            return Err(invalid(
-                "profile",
-                format!("Section did not fully constrain: {solved}"),
-            ));
-        }
-        run("sketch.finish", json!({}))?;
         Ok(())
     }
 
@@ -283,7 +260,7 @@ impl Bearing {
             json!({
             "start":contact,"through":[throat,z],"end":[centre,z+lip]}),
         )?;
-        Self::finish_profile(&[back, seat, rim])?;
+        super::finish_profile(&[back, seat, rim])?;
         run(
             "solid.revolve",
             json!({"name":"Ball seat","sketch":sketch,
@@ -334,35 +311,21 @@ impl Bearing {
         )?;
         Ok(())
     }
-    fn references(&self) -> Result<()> {
-        run(
-            "solid.sphere",
-            json!({"name":"Reference ball","body_name":"Ball 1",
-            "center":[self.pitch,0,0],"diameter":self.ball,"operation":"new"}),
-        )?;
-        run(
-            "solid.pattern.circular",
-            json!({"name":"Rolling elements","axis":"Z",
-            "count":self.count,"bodies":["Ball 1"],"body_name_template":"Ball {i}","body_name_start":2}),
-        )?;
-        let names: Vec<_> = (1..=self.count).map(|i| format!("Ball {i}")).collect();
-        run(
-            "appearance.assign",
-            json!({"bodies":names,"color":"#A1ABBA","pbr":{"metallic":0.9,"roughness":0.2,"dielectric_ior":1.5}}),
-        )?;
-        Ok(())
-    }
-    fn place(&self) -> Result<()> {
+    fn place(&self, visible: &super::Visible) -> Result<()> {
         let h = self.width / 2.;
-        for (body, x, z) in [
-            (OUTER, 0., h),
-            (INNER, -self.outside - self.pitch - 4., h),
+        for (show, body, x, z) in [
+            (visible.second, OUTER, 0., h),
+            (visible.first, INNER, -self.outside - self.pitch - 4., h),
             (
+                visible.cage,
                 CAGE,
                 self.outside + self.pitch + self.wall / 2. + 4.,
                 0.9 * self.ball,
             ),
         ] {
+            if !show {
+                continue;
+            }
             run(
                 "solid.move",
                 json!({"name":format!("Place {body}"),"bodies":[body],"translate":[x,0,z]}),
@@ -415,18 +378,28 @@ pub fn generate(p: &Value) -> Result<Value> {
             "Open a new design or undo the previous bearing, then run Bearing Generator again.",
         ));
     }
-    if layout != "cage" {
+    let visible = super::Visible::parts(p, "preview_inner", "preview_outer")?;
+    let mut races = Vec::new();
+    if visible.first {
         b.race(INNER, b.bore, -1.)?;
+        races.push(INNER);
+    }
+    if visible.second {
         b.race(OUTER, b.outside, 1.)?;
+        races.push(OUTER);
+    }
+    if !races.is_empty() {
         run(
             "appearance.assign",
-            json!({"bodies":[INNER,OUTER],"color":"#E5E9EA"}),
+            json!({"bodies":races,"color":"#E5E9EA"}),
         )?;
     }
-    b.cage()?;
+    if visible.cage {
+        b.cage()?;
+    }
     match layout {
-        "balls" => b.references()?,
-        "print" => b.place()?,
+        "balls" => super::reference_balls(b.pitch, b.ball, b.count)?,
+        "print" => b.place(&visible)?,
         "cage" => {
             run(
                 "solid.move",

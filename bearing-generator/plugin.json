@@ -1,8 +1,8 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.2.2",
-  "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a snap cage with spherical seats and rounded lips. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
+  "version": "0.3.3",
+  "description": "Generate 3D-printable Conrad deep-groove and single-direction thrust ball bearings with adjustable clearances and ball count. Conrad inspiration and assembly: https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"
   },
@@ -26,7 +26,8 @@
       "solid.sphere",
       "solid.move",
       "appearance.assign",
-      "inspect.measure"
+      "inspect.measure",
+      "plugin.preview"
     ],
     "entries": [
       {
@@ -37,6 +38,23 @@
           "x-solidcraft-icon": "icons/bearing.svg",
           "x-solidcraft-field-order": "declared",
           "properties": {
+            "bearing_type": {
+              "type": "string",
+              "title": "Bearing Type",
+              "default": "deep-groove",
+              "oneOf": [
+                {
+                  "const": "deep-groove",
+                  "title": "Deep Groove Ball Bearing",
+                  "x-solidcraft-image": "views/balls.png"
+                },
+                {
+                  "const": "thrust-ball",
+                  "title": "Thrust Ball Bearing",
+                  "x-solidcraft-image": "views/thrust-open.png"
+                }
+              ]
+            },
             "D": {
               "type": "number",
               "title": "Outer diameter",
@@ -44,7 +62,7 @@
               "minimum": 10,
               "maximum": 500,
               "unit": "mm",
-              "description": "Outside diameter of the bearing. Both races resize automatically."
+              "description": "Outside diameter of the bearing."
             },
             "d": {
               "type": "number",
@@ -71,7 +89,7 @@
               "minimum": -0.35,
               "maximum": 0.5,
               "unit": "mm",
-              "description": "Added per side to race, pocket and cage gaps. Positive loosens, negative tightens. Start at 0.10 mm if parts bind. Each gap stops at its own limit."
+              "description": "Adjusts the running gaps per side. Positive values loosen the fit."
             },
             "layout": {
               "type": "string",
@@ -80,30 +98,118 @@
               "oneOf": [
                 {
                   "const": "assembly",
-                  "title": "Assembly",
-                  "x-solidcraft-image": "views/assembly.png"
+                  "title": "Assembly"
                 },
                 {
                   "const": "balls",
-                  "title": "Assembly with balls",
-                  "x-solidcraft-image": "views/balls.png"
+                  "title": "Assembly with balls"
                 },
                 {
                   "const": "print",
-                  "title": "Print layout",
-                  "x-solidcraft-image": "views/print.png"
+                  "title": "Print layout"
                 },
                 {
                   "const": "cage",
-                  "title": "Cage only",
-                  "x-solidcraft-image": "views/cage.png"
+                  "title": "Cage only"
                 }
               ]
+            },
+            "preview_outer": {
+              "type": "boolean",
+              "title": "Preview outer race",
+              "default": true,
+              "description": "Show this part in the live preview. Run always creates the selected output.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "layout",
+                      "eq": "cage"
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "deep-groove"
+                  }
+                ]
+              }
+            },
+            "preview_inner": {
+              "type": "boolean",
+              "title": "Preview inner race",
+              "default": true,
+              "description": "Show this part in the live preview. Run always creates the selected output.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "layout",
+                      "eq": "cage"
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "deep-groove"
+                  }
+                ]
+              }
+            },
+            "preview_upper": {
+              "type": "boolean",
+              "title": "Preview upper washer",
+              "default": true,
+              "description": "Show this part in the live preview. Run always creates the selected output.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "layout",
+                      "eq": "cage"
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "thrust-ball"
+                  }
+                ]
+              }
+            },
+            "preview_lower": {
+              "type": "boolean",
+              "title": "Preview lower washer",
+              "default": true,
+              "description": "Show this part in the live preview. Run always creates the selected output.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "layout",
+                      "eq": "cage"
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "thrust-ball"
+                  }
+                ]
+              }
+            },
+            "preview_cage": {
+              "type": "boolean",
+              "title": "Preview cage",
+              "default": true,
+              "description": "Show this part in the live preview. Run always creates the selected output.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "layout",
+                  "eq": "cage"
+                }
+              }
             },
             "advanced": {
               "type": "boolean",
               "title": "Advanced settings",
-              "description": "Adjust the ball count, snap fit, print clearances and race thicknesses."
+              "description": "Show ball count and settings specific to the selected bearing type."
             },
             "ball_count": {
               "type": "integer",
@@ -128,10 +234,20 @@
               "unit": "mm",
               "description": "Full width between rounded lips. 0 uses 86% of ball diameter. Enter 75–100% in mm. Try 3.8 for 4 mm balls. At full diameter there is no snap retention.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
               },
               "x-solidcraft-section": "Cage"
             },
@@ -144,10 +260,20 @@
               "unit": "mm",
               "description": "Added to each groove radius. 0.025 mm matches the reference. Increase in small steps if the races bind.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
               },
               "x-solidcraft-section": "Base clearances per side"
             },
@@ -160,10 +286,20 @@
               "unit": "mm",
               "description": "Radial space around a seated ball. Use Lip opening to change entry width.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
               }
             },
             "cage_clearance": {
@@ -175,10 +311,20 @@
               "unit": "mm",
               "description": "Space on each side of the cage. Increasing this value makes its wall thinner.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
               }
             },
             "t_i": {
@@ -190,10 +336,20 @@
               "unit": "mm",
               "description": "Use 0 for automatic sizing, or enter the radial wall thickness at the shoulder.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
               },
               "x-solidcraft-section": "Race thickness · 0 = auto"
             },
@@ -206,19 +362,76 @@
               "unit": "mm",
               "description": "Use 0 for automatic sizing, or enter the radial wall thickness at the shoulder.",
               "x-solidcraft-visible-when": {
-                "not": {
-                  "field": "advanced",
-                  "eq": false
-                }
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "not": {
+                      "field": "bearing_type",
+                      "eq": "thrust-ball"
+                    }
+                  }
+                ]
+              }
+            },
+            "washer_thickness": {
+              "type": "number",
+              "title": "Washer thickness",
+              "unit": "mm",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Thickness from the flat back to the face of each washer. Use 0 for automatic.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "thrust-ball"
+                  }
+                ]
+              }
+            },
+            "cage_opening_diameter": {
+              "type": "number",
+              "title": "Cage opening diameter",
+              "unit": "mm",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 20,
+              "description": "Narrow diameter above the ball. Use 0 for 95% of ball diameter, or enter 85% to 98%. Install the cage over the balls with the wider pockets facing down.",
+              "x-solidcraft-visible-when": {
+                "all": [
+                  {
+                    "not": {
+                      "field": "advanced",
+                      "eq": false
+                    }
+                  },
+                  {
+                    "field": "bearing_type",
+                    "eq": "thrust-ball"
+                  }
+                ]
               }
             }
           },
-          "title": "Bearing Generator · Conrad deep groove"
+          "title": "Bearing Generator"
         },
         "slots": [
           {
             "kind": "ribbon",
-            "name": "Model"
+            "name": "Model",
+            "label": "Bearing Generator"
           }
         ],
         "dialog_hook": true

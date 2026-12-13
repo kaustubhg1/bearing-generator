@@ -3,10 +3,10 @@
   "id": "bearing-generator",
   "name": "Bearing Generator",
   "kind": "plugin",
-  "version": "0.2.2",
+  "version": "0.3.3",
   "licence": "Apache-2.0",
   "min_app_version": "0.61.0",
-  "summary": "Generate 3D-printable Conrad deep-groove ball bearings with adjustable clearances and ball count.",
+  "summary": "Generate printable deep-groove and thrust ball bearings with adjustable cages, clearances and preview visibility.",
   "description": "README.md",
   "category": "generators",
   "tags": [
@@ -18,47 +18,63 @@
   "permissions": [],
   "files": [
     {
-      "asset": "bearing-generator-0.2.2.zip",
+      "asset": "bearing-generator-0.3.3.zip",
       "role": "package"
     },
     {
-      "path": "docs/inside.png",
+      "path": "images/inside.png",
       "role": "image"
     },
     {
-      "path": "bearing-generator/views/balls.png",
+      "path": "images/thrust-exploded.png",
       "role": "image"
     },
     {
-      "path": "bearing-generator/views/print.png",
+      "path": "images/views/thrust-open.png",
       "role": "image"
     },
     {
-      "path": "docs/cage-detail.png",
+      "path": "images/thrust-seat.png",
       "role": "image"
     },
     {
-      "path": "docs/detail.png",
+      "path": "images/views/thrust-assembly.png",
       "role": "image"
     },
     {
-      "path": "docs/wide-fit.png",
+      "path": "images/views/balls.png",
       "role": "image"
     },
     {
-      "asset": "bearing-clearances.png",
+      "path": "images/views/print.png",
       "role": "image"
     },
     {
-      "asset": "bearing-dimensions.png",
+      "path": "images/cage-detail.png",
       "role": "image"
     },
     {
-      "asset": "bearing-lip-opening.png",
+      "path": "images/detail.png",
       "role": "image"
     },
     {
-      "asset": "bearing-output-settings.png",
+      "path": "images/wide-fit.png",
+      "role": "image"
+    },
+    {
+      "path": "images/parameters/bearing-dimensions.png",
+      "role": "image"
+    },
+    {
+      "path": "images/parameters/bearing-clearances.png",
+      "role": "image"
+    },
+    {
+      "path": "images/parameters/bearing-lip-opening.png",
+      "role": "image"
+    },
+    {
+      "path": "images/parameters/bearing-output-settings.png",
       "role": "image"
     }
   ]

@@ -1,0 +1,18 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "thrust-ball",
+    "ball": 3,
+    "clearance_offset": 0.5
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "washer_thickness": 2.07
+      }
+    }
+  }
+}

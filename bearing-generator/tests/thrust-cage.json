@@ -1,0 +1,22 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "thrust-ball",
+    "layout": "cage",
+    "D": 34,
+    "d": 16,
+    "ball": 3,
+    "clearance_offset": 0.1
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    },
+    "reply": {
+      "result": {
+        "layout": "cage",
+        "pocket_clearance": 0.28
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "bearing_type": "deep-groove",
+    "layout": "print",
+    "preview_inner": false,
+    "preview_outer": false,
+    "preview_cage": false
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    }
+  }
+}
