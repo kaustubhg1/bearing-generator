@@ -1,4 +1,4 @@
-wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
 use craft::plugin::{
     commands,
@@ -29,6 +29,15 @@ impl Guest for Plugin {
             _ => return Err(invalid("entry", "Unknown bearing type")),
         };
         Ok(result.to_string())
+    }
+}
+impl exports::craft::plugin::dialog_provider::Guest for Plugin {
+    fn update_fields(entry: String, values: String) -> Result<String> {
+        let p: Value = serde_json::from_str(&values).map_err(|e| invalid("params", e))?;
+        match entry.as_str() {
+            "deep-groove" => Ok(conrad::hints(&p).to_string()),
+            _ => Ok("{}".to_string()),
+        }
     }
 }
 export!(Plugin);

@@ -1,0 +1,24 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "D": 41,
+    "advanced": false,
+    "t_i": 3.9,
+    "t_o": 3.9,
+    "lip_opening": 3.8,
+    "pocket_clearance": 0.22
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "t_i": 4.15,
+        "t_o": 4.15,
+        "opening": 3.44,
+        "pocket_radius": 2.18
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "entry": "deep-groove",
   "params": {
-    "cage_clearance": 0.8
+    "cage_clearance": 1.0
   },
   "expect": {
     "error": "invalid_input",

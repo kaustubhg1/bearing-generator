@@ -1,13 +1,14 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a snap cage with spherical seats and rounded lips. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"
   },
   "capabilities": [
-    "commands@0.2"
+    "commands@0.2",
+    "dialog@0.1"
   ],
   "runtime": {
     "module": "bearing-generator.wasm",
@@ -38,40 +39,21 @@
           "properties": {
             "D": {
               "type": "number",
-              "title": "D · Outer diameter",
+              "title": "Outer diameter",
               "default": 40,
               "minimum": 10,
               "maximum": 500,
               "unit": "mm",
-              "description": "Outside diameter of the outer ring.",
-              "x-solidcraft-section": "Bearing dimensions"
+              "description": "Outside diameter of the bearing. Both races resize automatically."
             },
             "d": {
               "type": "number",
-              "title": "d · Bore",
+              "title": "Bore",
               "default": 20,
               "minimum": 2,
               "maximum": 480,
               "unit": "mm",
-              "description": "Through bore of the inner ring."
-            },
-            "t_o": {
-              "type": "number",
-              "title": "t_o · Outer race thickness",
-              "default": 3.9,
-              "minimum": 1,
-              "maximum": 120,
-              "unit": "mm",
-              "description": "Radial wall at the outer ring’s shoulder, before the groove."
-            },
-            "t_i": {
-              "type": "number",
-              "title": "t_i · Inner race thickness",
-              "default": 3.9,
-              "minimum": 1,
-              "maximum": 120,
-              "unit": "mm",
-              "description": "Radial wall from the bore to the inner ring’s shoulder."
+              "description": "Diameter of the centre hole."
             },
             "ball": {
               "type": "number",
@@ -82,6 +64,54 @@
               "unit": "mm",
               "description": "Use the measured diameter of the loose balls."
             },
+            "layout": {
+              "type": "string",
+              "title": "Output",
+              "default": "assembly",
+              "oneOf": [
+                {
+                  "const": "assembly",
+                  "title": "Assembly",
+                  "x-solidcraft-image": "views/assembly.png"
+                },
+                {
+                  "const": "balls",
+                  "title": "Assembly with balls",
+                  "x-solidcraft-image": "views/balls.png"
+                },
+                {
+                  "const": "print",
+                  "title": "Print layout",
+                  "x-solidcraft-image": "views/print.png"
+                },
+                {
+                  "const": "cage",
+                  "title": "Cage only",
+                  "x-solidcraft-image": "views/cage.png"
+                }
+              ]
+            },
+            "advanced": {
+              "type": "boolean",
+              "title": "Advanced settings",
+              "description": "Adjust the snap fit, print clearances and race thicknesses."
+            },
+            "lip_opening": {
+              "type": "number",
+              "title": "Lip opening",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 20,
+              "unit": "mm",
+              "description": "Full width between rounded lips. 0 uses 86% of ball diameter. Enter 75–100% in mm. Try 3.8 for 4 mm balls. At full diameter there is no snap retention.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              },
+              "x-solidcraft-section": "Cage"
+            },
             "clearance": {
               "type": "number",
               "title": "Ball to race",
@@ -90,7 +120,13 @@
               "maximum": 0.35,
               "unit": "mm",
               "description": "Added to each groove radius. 0.025 mm matches the reference. Increase in small steps if the races bind.",
-              "x-solidcraft-section": "Print clearances · per side"
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              },
+              "x-solidcraft-section": "Clearance per side"
             },
             "pocket_clearance": {
               "type": "number",
@@ -99,7 +135,13 @@
               "minimum": 0.01,
               "maximum": 1,
               "unit": "mm",
-              "description": "Radial space around a seated ball. Use Lip opening to change entry width."
+              "description": "Radial space around a seated ball. Use Lip opening to change entry width.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              }
             },
             "cage_clearance": {
               "type": "number",
@@ -108,56 +150,55 @@
               "minimum": 0.05,
               "maximum": 3,
               "unit": "mm",
-              "description": "Space on each side of the cage. Increasing this value makes its wall thinner."
+              "description": "Space on each side of the cage. Increasing this value makes its wall thinner.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              }
             },
-            "lip_opening": {
+            "t_i": {
               "type": "number",
-              "title": "Lip opening · 0 = auto",
+              "title": "Inner race",
               "default": 0,
               "minimum": 0,
-              "maximum": 20,
+              "maximum": 120,
               "unit": "mm",
-              "description": "Full width between rounded lips. 0 uses 86% of ball diameter. Enter 75–100% in mm. Try 3.8 for 4 mm balls. At full diameter there is no snap retention.",
-              "x-solidcraft-section": "Cage entrance · full width"
-            },
-            "layout": {
-              "type": "string",
-              "title": "Output",
-              "default": "assembly",
-              "oneOf": [
-                {
-                  "const": "assembly",
-                  "title": "Assembled · three printable parts",
-                  "x-solidcraft-image": "views/assembly.png"
-                },
-                {
-                  "const": "balls",
-                  "title": "Assembled · show reference balls",
-                  "x-solidcraft-image": "views/balls.png"
-                },
-                {
-                  "const": "print",
-                  "title": "Print layout · flat and separated",
-                  "x-solidcraft-image": "views/print.png"
-                },
-                {
-                  "const": "cage",
-                  "title": "Cage only · test fit",
-                  "x-solidcraft-image": "views/cage.png"
+              "description": "Use 0 for automatic sizing, or enter the radial wall thickness at the shoulder.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
                 }
-              ],
-              "x-solidcraft-section": "Build"
+              },
+              "x-solidcraft-section": "Race thickness · 0 = auto"
+            },
+            "t_o": {
+              "type": "number",
+              "title": "Outer race",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 120,
+              "unit": "mm",
+              "description": "Use 0 for automatic sizing, or enter the radial wall thickness at the shoulder.",
+              "x-solidcraft-visible-when": {
+                "not": {
+                  "field": "advanced",
+                  "eq": false
+                }
+              }
             }
           },
-          "title": "Bearing Generator · Conrad deep groove",
-          "x-solidcraft-sections": "collapsible"
+          "title": "Bearing Generator · Conrad deep groove"
         },
         "slots": [
           {
             "kind": "ribbon",
             "name": "Model"
           }
-        ]
+        ],
+        "dialog_hook": true
       }
     ],
     "limits": {

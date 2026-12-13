@@ -1,0 +1,17 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "D": 21,
+    "d": 3
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "balls": 4
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

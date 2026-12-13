@@ -1,0 +1,18 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "advanced": true,
+    "cage_clearance": 0.8
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "shoulder_gap": 2.4,
+        "cage_wall": 0.8
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

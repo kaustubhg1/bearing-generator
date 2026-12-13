@@ -1,49 +1,53 @@
 # Bearing Generator
 
-Generate a Conrad deep groove ball bearing in SolidCraft. Choose the ring dimensions and ball size, then print the two races and snap cage separately. The generator calculates the pitch circle, pocket count and spacing.
+Generate a Conrad deep groove ball bearing in SolidCraft. Enter the outer diameter, bore and ball diameter. Bearing Generator sizes both races and the snap cage, then shows the number of balls and bearing width.
 
 [Download the plugin](https://github.com/kaustubhg1/bearing-generator/releases/latest) · [Inspiration and assembly video](https://www.youtube.com/watch?v=NIIVZcgJWPs)
 
 ![Inner race, outer race and snap cage in print layout](bearing-generator/views/print.png)
 
-## Install and use
+## Quick start
 
-1. In SolidCraft, open **Preferences → Plugins**. Install from GitHub using `kaustubhg1/bearing-generator`, or select the **bearing-generator-0.1.2.zip** release asset. Keep the ZIP intact.
-2. Open an empty design. On the **Model** tab choose **Bearing Generator**. The command is also available under **Plugins**.
-3. Enter dimensions in millimetres. Use **Assembled · show reference balls** to check the fit and count, or **Print layout** to set all three printable bodies on the bed with at least 4 mm between them.
-4. Export the print layout as 3MF, or export each body as an STL. Supply loose balls of the specified diameter. For another size, undo the plugin operation and run it again, or use a new design.
+1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.2.0.zip` release asset.
+2. In an empty design, select **Model → Bearing Generator**.
+3. Enter **Outer diameter**, **Bore** and **Ball diameter**. Leave **Advanced settings** off for automatic sizing.
+4. Choose **Assembly** for the three parts, **Assembly with balls** to check the fit, **Print layout** for a flat 3MF export, or **Cage only** for a test print.
 
-The default example takes **nine 4 mm balls**. The [release](https://github.com/kaustubhg1/bearing-generator/releases/latest) includes the SolidCraft assembly and print layout.
+To resize, undo the generation step or start a new design. Previously saved solids keep their dimensions.
 
 ## Size the bearing
 
-| Input | Default | Measurement |
-|---|---:|---|
-| D | 40 mm | Outside diameter |
-| d | 20 mm | Bore diameter |
-| t_o | 3.9 mm | Radial thickness from the outside to the outer race shoulder |
-| t_i | 3.9 mm | Radial thickness from the bore to the inner race shoulder |
-| Ball diameter | 4 mm | Measured diameter of a loose ball |
+For a 41 mm bearing, change just **Outer diameter** to **41**. The default 20 mm bore and 4 mm balls stay the same. Each race grows by 0.25 mm and the cage follows the new ball positions.
 
-Measure race thickness at the flat shoulder. The groove cuts into this thickness. The radial gap between shoulders is `(D − d) / 2 − t_i − t_o`. Aim for about **55% of the ball diameter**. The command checks that a ball can pass through the wide side as the inner ring shifts off centre, and that each race has material left behind its groove.
+| Outer diameter | Bore | Ball size | Each race at the shoulder | Ball pitch diameter | Balls |
+|---|---|---|---|---|---|
+| 39 mm | 20 mm | 4 mm | 3.65 mm | 29.5 mm | 9 |
+| 40 mm | 20 mm | 4 mm | 3.90 mm | 30.0 mm | 9 |
+| 41 mm | 20 mm | 4 mm | 4.15 mm | 30.5 mm | 9 |
 
-For example, with a 52 mm OD, 24 mm bore and 6 mm balls, try 5.7 mm outer and 5 mm inner thicknesses. The gap is 3.3 mm, giving a 37.3 mm pitch diameter and seven pockets.
+If the parts cannot fit, the form suggests a minimum outer diameter. For example, a 20 mm bore and 4 mm balls need at least 32.90 mm with the default clearances.
+
+## Advanced settings
+
+Turn on **Advanced settings** for manual race dimensions, lip opening and printer clearances. Turning it off restores automatic sizing and the default fit for the current run.
+
+**Inner race** and **Outer race** measure radial thickness at the flat shoulders. Zero means automatic. Set just one thickness to move the ball path while the other ring adjusts. To keep both thicknesses fixed, enter both. For example, a 52 mm bearing with a 24 mm bore and 6 mm balls can use a 5 mm inner race and a 5.7 mm outer race.
 
 ## Tune for your printer
 
-Each setting under **Print clearances** is a distance **per side**. Change one at a time and reprint a test fit.
+Each setting under **Clearance per side** is a distance **per side**. Change one at a time and reprint a test fit.
 
 | Setting | Default | When to change it |
 |---|---:|---|
 | Ball to race | 0.025 mm | Increase if the balls bind between the rings. The default reproduces R2.025 for a 4 mm ball and may be tight on a filament printer. |
-| Ball to pocket | 0.18 mm | Increase if a seated ball rubs in its pocket. Pocket radius changes while the clip opening stays at 86% of ball diameter. |
+| Ball to pocket | 0.18 mm | Increase if a seated ball rubs in its pocket. The lip opening stays independent of this setting. |
 | Cage to each race | 0.40 mm | Increase if the cage rubs a shoulder. Increasing by 0.05 mm makes the cage wall 0.10 mm thinner. |
 
 For a looser race fit, try 0.15 mm ball-to-race clearance. With 4 mm balls this gives R2.15 mm grooves. Use a material that can flex at the cage slots. Check for first-layer flare and remove burrs before assembly.
 
 ## Adjust how the balls snap in
 
-**Lip opening** is the full gap across the narrowest part of the rounded entrance, in millimetres. Use **Cage only · test fit** to print just the cage. Keep the ball diameter and ring dimensions the same as the original bearing.
+**Lip opening** is the full gap across the narrowest part of the rounded entrance, in millimetres. Use **Cage only** to print just the cage. Keep the ball diameter and ring dimensions the same as the original bearing.
 
 | Setting for a 4 mm ball | Opening | Nominal movement per lip during centred insertion |
 |---|---:|---:|
@@ -60,7 +64,7 @@ Each pocket has a spherical seat blended into round lips with a radius of 9% of 
 |---|---|
 | ![Default opening](docs/detail.png) | ![Wider opening](docs/wide-fit.png) |
 
-The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-generator/releases/latest) fit the default 40 × 20 mm design with nine 4 mm balls on a 30 mm pitch circle. Each filename gives the entrance width. The SC and 3MF files use the automatic opening.
+The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-generator/releases/latest) fit the default 40 × 20 mm design with nine 4 mm balls on a 30 mm pitch circle. Each filename gives the entrance width. The SC and 3MF files use the automatic opening. The 41 mm example has a different pitch circle and needs its own cage.
 
 ## Assemble
 
@@ -76,7 +80,7 @@ The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-ge
 
 Each race uses a fully constrained, closed section revolved 360° about Z. A circular groove blends into tangent 45° flanks. Bearing width is 2.14 times ball diameter. The default width is 8.56 mm, the pitch diameter is 30 mm and the cage wall is 1.4 mm. Pocket count is a conservative estimate based on room to cluster the balls and room between clip slots. It is limited to 4–48.
 
-Tested with SolidCraft 0.61.0. All 17 host tests passed. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The sample 3MF has three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
+Tested with SolidCraft 0.61.0. All 27 host tests passed, including resizing to 39 and 41 mm, changing the bore or ball size, and resetting manual values. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The 40 and 41 mm print layouts each have three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
 
 ## Build from source
 

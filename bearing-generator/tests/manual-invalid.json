@@ -1,0 +1,13 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "advanced": true,
+    "D": 41,
+    "t_i": 3.9,
+    "t_o": 3.9
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "set both race values to 0"
+  }
+}

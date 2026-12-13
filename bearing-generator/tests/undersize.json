@@ -1,0 +1,10 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "D": 32
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "32.90 mm"
+  }
+}

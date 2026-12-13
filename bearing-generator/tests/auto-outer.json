@@ -1,0 +1,18 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "t_i": 4.2
+  },
+  "expect": {
+    "reply": {
+      "result": {
+        "t_i": 4.2,
+        "t_o": 3.6,
+        "pitch_diameter": 30.6
+      }
+    },
+    "model": {
+      "body_count": 3
+    }
+  }
+}

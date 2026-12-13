@@ -33,33 +33,71 @@ impl Bearing {
         };
         let outside = number("D", 40.)? / 2.;
         let bore = number("d", 20.)? / 2.;
-        let ti = number("t_i", 3.9)?;
-        let to = number("t_o", 3.9)?;
         let ball = number("ball", 4.)?;
         let groove = ball / 2. + number("clearance", 0.025)?;
-        let gap = outside - bore - ti - to;
-        let pitch = bore + ti + gap / 2.;
         let width = 2.14 * ball;
-        // Both shoulders must clear a ball when the inner ring is offset.
-        // A nonzero straight tangent is required between the arc and each land.
-        let min_gap = 0.54 * ball;
-        let max_gap = (0.67 * ball).min(2. * groove * FRAC_1_SQRT_2 - 0.1);
-        if gap + 1e-9 < min_gap || gap > max_gap + 1e-9 {
-            return Err(invalid("t_o",format!("Shoulder gap is {gap:.3} mm. For these balls use {min_gap:.3}–{max_gap:.3} mm. Set t_i + t_o between {:.3} and {:.3} mm, or change D or d.",outside-bore-max_gap,outside-bore-min_gap)));
-        }
-        let min_t = groove - gap / 2. + (0.3 * ball).max(1.2);
-        for (key, t) in [("t_o", to), ("t_i", ti)] {
-            if t + 1e-9 < min_t {
-                return Err(invalid(key,format!("Groove leaves too little material. Increase {key} to at least {min_t:.3} mm and preserve the shoulder gap.")));
-            }
-        }
         let side = number("cage_clearance", 0.4)?;
-        let wall = gap - 2. * side;
         let min_wall = (0.20 * ball).max(0.8);
-        if wall + 1e-9 < min_wall {
-            return Err(invalid("cage_clearance", format!(
-                "Cage wall must be at least {min_wall:.3} mm. Set the gap per side to at most {:.3} mm.",
-                (gap-min_wall)/2.)));
+        let min_gap = (0.54 * ball).max(min_wall + 2. * side);
+        let max_gap = (0.67 * ball).min(2. * groove * FRAC_1_SQRT_2 - 0.1);
+        if min_gap > max_gap + 1e-9 {
+            return Err(invalid(
+                "cage_clearance",
+                format!(
+                    "Cage wall is too thin. Set cage clearance to {:.2} mm or less.",
+                    ((max_gap - min_wall) * 50.).floor() / 100.
+                ),
+            ));
+        }
+
+        // A shoulder thickness of zero lets the corresponding ring follow the
+        // envelope. One pinned wall fixes the pitch, two also fix the gap.
+        let inner = p["t_i"].as_f64().unwrap_or(0.);
+        let outer = p["t_o"].as_f64().unwrap_or(0.);
+        let span = outside - bore;
+        let auto_gap = (0.55 * ball).max(min_gap);
+        let gap = if inner > 0. && outer > 0. {
+            span - inner - outer
+        } else {
+            auto_gap
+        };
+        if gap < min_gap - 1e-9 || gap > max_gap + 1e-9 {
+            return Err(invalid("t_o","These race thicknesses do not fit. Turn off Advanced settings or set both race values to 0."));
+        }
+        let wall = gap - 2. * side;
+        // Keep printable material behind each groove. On a small bore the
+        // pitch may need to move outward to leave room for four sets of clips.
+        let depth = groove + (0.3 * ball).max(1.2);
+        let min_pitch = (4. * 1.05 * ball / 2.6).max(1.10 * ball / FRAC_1_SQRT_2 + wall / 2.);
+        let lowest = (bore + depth).max(min_pitch);
+        let highest = outside - depth;
+        if highest + 1e-9 < lowest {
+            let minimum = ((lowest + depth) * 200. - 1e-7).ceil() / 100.;
+            return Err(invalid(
+                "D",
+                format!(
+                    "Use an outer diameter of at least {minimum:.2} mm, or reduce the bore or ball size."
+                ),
+            ));
+        }
+        let pitch = if inner > 0. {
+            bore + inner + gap / 2.
+        } else if outer > 0. {
+            outside - outer - gap / 2.
+        } else {
+            ((bore + outside) / 2.).max(lowest)
+        };
+        if pitch < lowest - 1e-9 || pitch > highest + 1e-9 {
+            if inner > 0. && outer > 0. {
+                return Err(invalid("t_i","The groove would leave too little wall. Set both race values to 0 for automatic sizing."));
+            }
+            let (key, name) = if inner > 0. {
+                ("t_i", "Inner")
+            } else {
+                ("t_o", "Outer")
+            };
+            return Err(invalid(key,format!(
+                "Set {name} race to 0 for automatic sizing. The selected thickness leaves too little room.")));
         }
         let allowance = number("pocket_clearance", 0.18)?;
         if allowance > ball * 0.09 + 1e-9 {
@@ -91,8 +129,9 @@ impl Bearing {
         }
         // Allocate less than half the pitch circle to the loading cluster.
         // Limit count again at the inner cage surface so adjacent slots never meet.
-        let load = (2.6 * pitch / (1.05 * ball)).floor() as usize;
-        let spacing = (PI / (1.10 * ball / (pitch - wall / 2.)).min(1.).asin()).floor() as usize;
+        let load = (2.6 * pitch / (1.05 * ball) + 1e-10).floor() as usize;
+        let spacing =
+            (PI / (1.10 * ball / (pitch - wall / 2.)).min(1.).asin() + 1e-10).floor() as usize;
         let count = load.min(spacing).min(48);
         if count < 4 {
             return Err(invalid("D","Pitch circle too small for four pockets. Increase D and d together or reduce ball size."));
@@ -110,6 +149,13 @@ impl Bearing {
             opening,
             count,
         })
+    }
+
+    fn inner_wall(&self) -> f64 {
+        self.pitch - self.gap / 2. - self.bore
+    }
+    fn outer_wall(&self) -> f64 {
+        self.outside - self.pitch - self.gap / 2.
     }
 
     fn race(&self, body: &str, back: f64, sign: f64) -> Result<()> {
@@ -280,6 +326,28 @@ impl Bearing {
     }
 }
 
+// The form and the CAD command use the same calculations. Only the latter edits the document.
+pub fn hints(p: &Value) -> Value {
+    match Bearing::size(p) {
+        Ok(b) => {
+            let mut patch = json!({"ball":{"hint":format!("{} balls · Bearing width {:.2} mm",b.count,b.width)}});
+            if p["advanced"] == true {
+                patch["lip_opening"] = json!({"hint":if b.opening >= b.ball {
+                    "No snap retention at this width.".to_string()
+                } else {format!("Opening {:.2} mm · 0 for automatic",b.opening)}});
+                for (key, val) in [("t_i", b.inner_wall()), ("t_o", b.outer_wall())] {
+                    if p[key].as_f64().unwrap_or(0.) == 0. {
+                        patch[key] = json!({"hint":format!("Auto · {val:.2} mm")});
+                    }
+                }
+            }
+            patch
+        }
+        Err(super::PluginError::InvalidInput(f)) => json!({(f.field):{"hint":f.reason}}),
+        Err(_) => json!({}),
+    }
+}
+
 pub fn generate(p: &Value) -> Result<Value> {
     let b = Bearing::size(p)?;
     let layout = p["layout"].as_str().unwrap_or("assembly");
@@ -287,7 +355,7 @@ pub fn generate(p: &Value) -> Result<Value> {
     if existing["bodies"].as_array().is_some_and(|v| !v.is_empty()) {
         return Err(invalid(
             "layout",
-            "Open an empty design to generate a bearing at the origin.",
+            "Open a new design or undo the previous bearing, then run Bearing Generator again.",
         ));
     }
     if layout != "cage" {
@@ -314,7 +382,7 @@ pub fn generate(p: &Value) -> Result<Value> {
     }
     Ok(
         json!({"balls":b.count,"ball_diameter":b.ball,"pitch_diameter":2.*b.pitch,
-        "width":b.width,"groove_radius":b.groove,"shoulder_gap":b.gap,"cage_wall":b.wall,
+        "t_i":b.inner_wall(),"t_o":b.outer_wall(),"width":b.width,"groove_radius":b.groove,"shoulder_gap":b.gap,"cage_wall":b.wall,
         "side_clearance":(b.gap-b.wall)/2.,"pocket_radius":b.pocket,"lip_radius":0.09*b.ball,"opening":b.opening,"layout":layout}),
     )
 }
