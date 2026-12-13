@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "bearing-generator",
+  "name": "Bearing Generator",
+  "kind": "plugin",
+  "version": "0.2.2",
+  "licence": "MIT",
+  "min_app_version": "0.61.0",
+  "summary": "Generate 3D-printable Conrad deep-groove ball bearings with adjustable clearances and ball count.",
+  "description": "README.md",
+  "category": "generators",
+  "tags": ["bearings", "3d-printing", "mechanical", "parametric"],
+  "permissions": [],
+  "files": [
+    { "asset": "bearing-generator-0.2.2.zip", "role": "package" },
+    { "path": "docs/inside.png", "role": "image" },
+    { "path": "bearing-generator/views/balls.png", "role": "image" },
+    { "path": "bearing-generator/views/print.png", "role": "image" },
+    { "path": "docs/cage-detail.png", "role": "image" }
+  ]
+}
