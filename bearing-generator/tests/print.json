@@ -1,0 +1,11 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "layout": "print"
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    }
+  }
+}

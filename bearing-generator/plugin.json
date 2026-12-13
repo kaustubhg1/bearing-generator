@@ -1,0 +1,154 @@
+{
+  "id": "bearing-generator",
+  "name": "Bearing Generator",
+  "version": "0.1.0",
+  "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a slotted snap cage. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
+  "updates": {
+    "github": "kaustubhg1/bearing-generator"
+  },
+  "capabilities": [
+    "commands@0.2"
+  ],
+  "runtime": {
+    "module": "bearing-generator.wasm",
+    "commands": [
+      "sketch.create",
+      "sketch.line",
+      "sketch.arc.three_point",
+      "sketch.constraint.fix",
+      "sketch.solve",
+      "sketch.finish",
+      "solid.revolve",
+      "solid.cylinder",
+      "solid.box",
+      "solid.pattern.circular",
+      "solid.sphere",
+      "solid.move",
+      "appearance.assign",
+      "inspect.measure"
+    ],
+    "entries": [
+      {
+        "name": "deep-groove",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "x-solidcraft-field-order": "declared",
+          "properties": {
+            "D": {
+              "type": "number",
+              "title": "D · Outer diameter",
+              "default": 40,
+              "minimum": 10,
+              "maximum": 500,
+              "unit": "mm",
+              "description": "Outside diameter of the outer ring.",
+              "x-solidcraft-section": "Bearing dimensions"
+            },
+            "d": {
+              "type": "number",
+              "title": "d · Bore",
+              "default": 20,
+              "minimum": 2,
+              "maximum": 480,
+              "unit": "mm",
+              "description": "Through bore of the inner ring."
+            },
+            "t_o": {
+              "type": "number",
+              "title": "t_o · Outer race thickness",
+              "default": 3.9,
+              "minimum": 1,
+              "maximum": 120,
+              "unit": "mm",
+              "description": "Radial wall at the outer ring’s shoulder, before the groove."
+            },
+            "t_i": {
+              "type": "number",
+              "title": "t_i · Inner race thickness",
+              "default": 3.9,
+              "minimum": 1,
+              "maximum": 120,
+              "unit": "mm",
+              "description": "Radial wall from the bore to the inner ring’s shoulder."
+            },
+            "ball": {
+              "type": "number",
+              "title": "Ball diameter",
+              "default": 4,
+              "minimum": 3,
+              "maximum": 20,
+              "unit": "mm",
+              "description": "Use the measured diameter of the loose balls."
+            },
+            "clearance": {
+              "type": "number",
+              "title": "Ball to race",
+              "default": 0.025,
+              "minimum": 0.01,
+              "maximum": 0.35,
+              "unit": "mm",
+              "description": "Added to each groove radius. 0.025 mm matches the reference. Increase in small steps if the races bind.",
+              "x-solidcraft-section": "Print clearances · per side"
+            },
+            "pocket_clearance": {
+              "type": "number",
+              "title": "Ball to pocket",
+              "default": 0.18,
+              "minimum": 0.01,
+              "maximum": 1,
+              "unit": "mm",
+              "description": "Added to each pocket radius. The lips adjust to keep the opening smaller than the ball."
+            },
+            "cage_clearance": {
+              "type": "number",
+              "title": "Cage to each race",
+              "default": 0.4,
+              "minimum": 0.05,
+              "maximum": 3,
+              "unit": "mm",
+              "description": "Space on each side of the cage. Increasing this value makes its wall thinner."
+            },
+            "layout": {
+              "type": "string",
+              "title": "Output",
+              "default": "assembly",
+              "oneOf": [
+                {
+                  "const": "assembly",
+                  "title": "Assembled · three printable parts",
+                  "x-solidcraft-image": "views/assembly.png"
+                },
+                {
+                  "const": "balls",
+                  "title": "Assembled · show reference balls",
+                  "x-solidcraft-image": "views/balls.png"
+                },
+                {
+                  "const": "print",
+                  "title": "Print layout · flat and separated",
+                  "x-solidcraft-image": "views/print.png"
+                }
+              ],
+              "x-solidcraft-section": "Build"
+            }
+          },
+          "title": "Bearing Generator · Conrad deep groove",
+          "x-solidcraft-sections": "collapsible"
+        },
+        "slots": [
+          {
+            "kind": "ribbon",
+            "name": "Model"
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "fuel": 1000000000,
+      "memory_mib": 32,
+      "deadline_ms": 20000,
+      "host_calls": 128
+    }
+  }
+}

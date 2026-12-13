@@ -1,0 +1,17 @@
+{
+  "entry": "deep-groove",
+  "params": {},
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "balls": 9,
+        "groove_radius": 2.025,
+        "shoulder_gap": 2.2,
+        "width": 8.56
+      }
+    }
+  }
+}

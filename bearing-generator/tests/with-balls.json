@@ -1,0 +1,11 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "layout": "balls"
+  },
+  "expect": {
+    "model": {
+      "body_count": 12
+    }
+  }
+}

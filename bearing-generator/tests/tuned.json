@@ -1,0 +1,22 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "layout": "balls",
+    "clearance": 0.15,
+    "pocket_clearance": 0.25,
+    "cage_clearance": 0.3
+  },
+  "expect": {
+    "model": {
+      "body_count": 12
+    },
+    "reply": {
+      "result": {
+        "groove_radius": 2.15,
+        "pocket_radius": 2.25,
+        "cage_wall": 1.6,
+        "side_clearance": 0.3
+      }
+    }
+  }
+}

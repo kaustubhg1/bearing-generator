@@ -1,0 +1,10 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "t_o": 1.5,
+    "t_i": 6.3
+  },
+  "expect": {
+    "error": "invalid_input"
+  }
+}

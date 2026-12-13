@@ -1,0 +1,23 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "D": 52,
+    "d": 24,
+    "t_i": 5,
+    "t_o": 5.7,
+    "ball": 6,
+    "layout": "print",
+    "clearance": 0.12
+  },
+  "expect": {
+    "model": {
+      "body_count": 3
+    },
+    "reply": {
+      "result": {
+        "pitch_diameter": 37.3,
+        "balls": 7
+      }
+    }
+  }
+}
