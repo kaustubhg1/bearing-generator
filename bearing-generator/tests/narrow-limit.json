@@ -1,0 +1,19 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "lip_opening": 3,
+    "layout": "cage",
+    "pocket_clearance": 0.36
+  },
+  "expect": {
+    "model": {
+      "body_count": 1
+    },
+    "reply": {
+      "result": {
+        "opening": 3,
+        "pocket_radius": 2.36
+      }
+    }
+  }
+}

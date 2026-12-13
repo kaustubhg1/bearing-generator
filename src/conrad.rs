@@ -16,6 +16,7 @@ struct Bearing {
     width: f64,
     wall: f64,
     pocket: f64,
+    opening: f64,
     count: usize,
 }
 
@@ -67,6 +68,27 @@ impl Bearing {
                 ball * 0.09)));
         }
         let pocket = ball / 2. + allowance;
+        // Use a full diametral measurement here, independent of radial clearances.
+        // A zero value selects automatic scaling when the ball size changes.
+        let requested = match p.get("lip_opening") {
+            None => 0.,
+            Some(value) => value.as_f64().filter(|v| v.is_finite()).ok_or_else(|| {
+                invalid(
+                    "lip_opening",
+                    "Enter a width in mm, or 0 for automatic sizing.",
+                )
+            })?,
+        };
+        let opening = if requested == 0. {
+            0.86 * ball
+        } else {
+            requested
+        };
+        if opening < 0.75 * ball - 1e-9 || opening > ball {
+            return Err(invalid("lip_opening", format!(
+                "Lip opening must be {:.3} to {ball:.3} mm for this ball. Use 0 for automatic ({:.3} mm).",
+                0.75*ball, 0.86*ball)));
+        }
         // Allocate less than half the pitch circle to the loading cluster.
         // Limit count again at the inner cage surface so adjacent slots never meet.
         let load = (2.6 * pitch / (1.05 * ball)).floor() as usize;
@@ -85,6 +107,7 @@ impl Bearing {
             width,
             wall,
             pocket,
+            opening,
             count,
         })
     }
@@ -110,8 +133,18 @@ impl Bearing {
             json!({"start":[tangent,-a],
             "through":[self.pitch+sign*r,0.],"end":[tangent,a]}),
         )?;
+        Self::finish_profile(&[line, arc])?;
+        run(
+            "solid.revolve",
+            json!({"name":format!("Revolve {body}"),"sketch":sketch,
+            "axis":"Z","operation":"new","body_name":body}),
+        )?;
+        Ok(())
+    }
+
+    fn finish_profile(curves: &[Value]) -> Result<()> {
         let mut ids = Vec::new();
-        for reply in [line, arc] {
+        for reply in curves {
             let curves = reply["created"]["curves"]
                 .as_array()
                 .ok_or_else(|| invalid("profile", format!("Missing curve IDs in {reply}")))?;
@@ -129,10 +162,44 @@ impl Bearing {
             ));
         }
         run("sketch.finish", json!({}))?;
+        Ok(())
+    }
+
+    // Revolve a spherical cavity and a tangent circular lead-in in one cut.
+    // The two arcs meet on the line joining their centres. Their radii sum
+    // to the centre distance, so changing the allowance keeps tangency.
+    fn round_seat(&self, lip: f64, z: f64) -> Result<()> {
+        let radius = self.pocket;
+        let throat = self.opening / 2.;
+        let centre = throat + lip;
+        let scale = radius / (radius + lip);
+        let contact = [centre * scale, z * scale];
+        let sketch = "Rounded seat section";
+        run(
+            "sketch.create",
+            json!({"name":sketch,"plane":"YZ","offset":self.pitch}),
+        )?;
+        let back = run(
+            "sketch.line",
+            json!({"points":[
+            [centre,z+lip],[0.,z+lip],[0.,-radius]],"infer":false}),
+        )?;
+        let seat = run(
+            "sketch.arc.three_point",
+            json!({
+            "start":[0.,-radius],"through":[radius,0.],"end":contact}),
+        )?;
+        let rim = run(
+            "sketch.arc.three_point",
+            json!({
+            "start":contact,"through":[throat,z],"end":[centre,z+lip]}),
+        )?;
+        Self::finish_profile(&[back, seat, rim])?;
         run(
             "solid.revolve",
-            json!({"name":format!("Revolve {body}"),"sketch":sketch,
-            "axis":"Z","operation":"new","body_name":body}),
+            json!({"name":"Ball seat","sketch":sketch,
+            "axis":{"origin":[self.pitch,0,0],"dir":[0,0,1]},
+            "operation":"cut","targets":[CAGE]}),
         )?;
         Ok(())
     }
@@ -142,10 +209,10 @@ impl Bearing {
         let x = self.pitch;
         let w = self.wall;
         let base = -0.9 * b;
-        let pocket = self.pocket;
-        // Cut the cylinder at a chord 86% of the ball diameter. The clip
-        // opening stays constant even when the pocket allowance changes.
-        let top = (pocket.powi(2) - (0.43 * b).powi(2)).sqrt();
+        let lip = 0.09 * b;
+        let lip_z = ((self.pocket + lip).powi(2) - (self.opening / 2. + lip).powi(2)).sqrt();
+        // Run the cutter slightly above the stock to avoid a coincident face.
+        let top = lip_z + 0.98 * lip;
         run(
             "solid.cylinder",
             json!({"name":"Cage outside","body_name":CAGE,
@@ -156,17 +223,12 @@ impl Bearing {
             json!({"name":"Cage bore","base":[0,0,base-1.],
             "radius":x-w/2.,"height":top-base+2.,"operation":"cut","targets":[CAGE]}),
         )?;
-        // Each radial cylinder breaks out through the top, leaving two retaining lips.
-        run(
-            "solid.cylinder",
-            json!({"name":"Ball seat","base":[x-1.25*b,0,0],"axis":"X",
-            "radius":pocket,"height":2.*b,"operation":"cut","targets":[CAGE]}),
-        )?;
+        self.round_seat(lip, lip_z)?;
         for (name, y) in [("Left relief", -0.9 * b), ("Right relief", 0.9 * b)] {
             run(
                 "solid.box",
                 json!({"name":name,"corner":[x-1.25*b,y-0.085*b,-0.48*b],
-                "length":2.*b,"width":0.17*b,"height":b,"operation":"cut","targets":[CAGE]}),
+                "length":2.*b,"width":0.17*b,"height":top+0.6*b,"operation":"cut","targets":[CAGE]}),
             )?;
         }
         run(
@@ -228,22 +290,31 @@ pub fn generate(p: &Value) -> Result<Value> {
             "Open an empty design to generate a bearing at the origin.",
         ));
     }
-    b.race(INNER, b.bore, -1.)?;
-    b.race(OUTER, b.outside, 1.)?;
-    run(
-        "appearance.assign",
-        json!({"bodies":[INNER,OUTER],"color":"#E5E9EA"}),
-    )?;
+    if layout != "cage" {
+        b.race(INNER, b.bore, -1.)?;
+        b.race(OUTER, b.outside, 1.)?;
+        run(
+            "appearance.assign",
+            json!({"bodies":[INNER,OUTER],"color":"#E5E9EA"}),
+        )?;
+    }
     b.cage()?;
     match layout {
         "balls" => b.references()?,
         "print" => b.place()?,
+        "cage" => {
+            run(
+                "solid.move",
+                json!({"name":"Place cage on bed","bodies":[CAGE],
+                "translate":[0,0,0.9*b.ball]}),
+            )?;
+        }
         "assembly" => (),
-        _ => return Err(invalid("layout", "Choose assembly, balls or print.")),
+        _ => return Err(invalid("layout", "Choose assembly, balls, print or cage.")),
     }
     Ok(
         json!({"balls":b.count,"ball_diameter":b.ball,"pitch_diameter":2.*b.pitch,
         "width":b.width,"groove_radius":b.groove,"shoulder_gap":b.gap,"cage_wall":b.wall,
-        "side_clearance":(b.gap-b.wall)/2.,"pocket_radius":b.pocket,"opening":0.86*b.ball,"layout":layout}),
+        "side_clearance":(b.gap-b.wall)/2.,"pocket_radius":b.pocket,"lip_radius":0.09*b.ball,"opening":b.opening,"layout":layout}),
     )
 }

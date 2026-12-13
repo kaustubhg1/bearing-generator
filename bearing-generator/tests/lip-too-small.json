@@ -1,0 +1,10 @@
+{
+  "entry": "deep-groove",
+  "params": {
+    "lip_opening": 2.9
+  },
+  "expect": {
+    "error": "invalid_input",
+    "message": "Lip opening"
+  }
+}

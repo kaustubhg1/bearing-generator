@@ -16,7 +16,10 @@
     "reply": {
       "result": {
         "pitch_diameter": 37.3,
-        "balls": 7
+        "balls": 7,
+        "lip_radius": 0.54,
+        "opening": 5.16,
+        "pocket_radius": 3.18
       }
     }
   }

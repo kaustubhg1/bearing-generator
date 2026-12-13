@@ -14,7 +14,10 @@
     },
     "reply": {
       "result": {
-        "balls": 6
+        "balls": 6,
+        "lip_radius": 0.27,
+        "opening": 2.58,
+        "pocket_radius": 1.68
       }
     }
   }

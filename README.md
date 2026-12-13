@@ -8,7 +8,7 @@ Generate a Conrad deep groove ball bearing in SolidCraft. Choose the ring dimens
 
 ## Install and use
 
-1. In SolidCraft, open **Preferences → Plugins**. Install from GitHub using `kaustubhg1/bearing-generator`, or select the **bearing-generator-0.1.0.zip** release asset. Keep the ZIP intact.
+1. In SolidCraft, open **Preferences → Plugins**. Install from GitHub using `kaustubhg1/bearing-generator`, or select the **bearing-generator-0.1.1.zip** release asset. Keep the ZIP intact.
 2. Open an empty design. On the **Model** tab choose **Bearing Generator**. The command is also available under **Plugins**.
 3. Enter dimensions in millimetres. Use **Assembled · show reference balls** to check the fit and count, or **Print layout** to set all three printable bodies on the bed with at least 4 mm between them.
 4. Export the print layout as 3MF, or export each body as an STL. Supply loose balls of the specified diameter. For another size, undo the plugin operation and run it again, or use a new design.
@@ -41,6 +41,27 @@ Each setting under **Print clearances** is a distance **per side**. Change one a
 
 For a looser race fit, try 0.15 mm ball-to-race clearance. With 4 mm balls this gives R2.15 mm grooves. Use a material that can flex at the cage slots. Check for first-layer flare and remove burrs before assembly.
 
+## Adjust how the balls snap in
+
+**Lip opening** is the full gap across the narrowest part of the rounded entrance, in millimetres. Use **Cage only · test fit** to print just the cage. Keep the ball diameter and ring dimensions the same as the original bearing.
+
+| Setting for a 4 mm ball | Opening | Nominal movement per lip during centred insertion |
+|---|---:|---:|
+| 0 (automatic) | 3.44 mm | 0.28 mm |
+| 3.60 | 3.60 mm | 0.20 mm |
+| 3.80 | 3.80 mm | 0.10 mm |
+| 4.00 | 4.00 mm | No snap retention |
+
+If insertion is too tight, try **3.80 mm** for a 4 mm ball. Reduce the opening in small steps if the cage comes loose. For other sizes, enter a width between 75% and 100% of ball diameter. Zero scales the gap automatically to 86%. Wider openings reduce retention. The lip height adjusts as the opening changes.
+
+Each pocket has a spherical seat blended into round lips with a radius of 9% of the ball diameter. The **Ball to pocket** setting changes the radius of the seat independently of the entrance width. The example below uses 4 mm balls, 0.18 mm radial clearance and 0.36 mm lip radii.
+
+| 3.44 mm opening | 3.80 mm opening |
+|---|---|
+| ![Default opening](docs/detail.png) | ![Wider opening](docs/wide-fit.png) |
+
+The two cage STLs on the [release page](https://github.com/kaustubhg1/bearing-generator/releases/latest) fit the default 40 × 20 mm design with nine 4 mm balls on a 30 mm pitch circle. Each filename gives the entrance width. The SC and 3MF files use the automatic opening.
+
 ## Assemble
 
 1. Place the rings flat with the grooves at the same height. Slide the inner race to one side.
@@ -55,7 +76,7 @@ For a looser race fit, try 0.15 mm ball-to-race clearance. With 4 mm balls this 
 
 Each race uses a fully constrained, closed section revolved 360° about Z. A circular groove blends into tangent 45° flanks. Bearing width is 2.14 times ball diameter. The default width is 8.56 mm, the pitch diameter is 30 mm and the cage wall is 1.4 mm. Pocket count is a conservative estimate based on room to cluster the balls and room between clip slots. It is limited to 4–48.
 
-Tested with SolidCraft 0.61.0. All 11 host tests passed. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The sample 3MF has three closed meshes. Physical print fit, snap force, loading motion, wear and load capacity remain untested.
+Tested with SolidCraft 0.61.0. All 17 host tests passed. The default assembly has 12 closed bodies including the nine reference balls. SolidCraft measured zero overlaps. All three default clearances and a second set of 0.15 / 0.25 / 0.30 mm were checked in CAD. The sample 3MF has three closed meshes. The 3.80 mm entrance also passed the interference check. Physical print fit, friction, snap force, loading motion, wear and load capacity remain untested.
 
 ## Build from source
 

@@ -15,7 +15,9 @@
         "groove_radius": 2.15,
         "pocket_radius": 2.25,
         "cage_wall": 1.6,
-        "side_clearance": 0.3
+        "side_clearance": 0.3,
+        "lip_radius": 0.36,
+        "opening": 3.44
       }
     }
   }
