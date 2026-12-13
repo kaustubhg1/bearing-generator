@@ -4,7 +4,9 @@ Generate a Conrad deep groove ball bearing in SolidCraft. Enter the outer diamet
 
 [Download the plugin](https://github.com/kaustubhg1/bearing-generator/releases/latest) · [Inspiration and assembly video](https://www.youtube.com/watch?v=NIIVZcgJWPs)
 
-![Inner race, outer race and snap cage in print layout](bearing-generator/views/print.png)
+| Assembly with balls | Print layout |
+|---|---|
+| ![Assembled bearing with the balls visible](bearing-generator/views/balls.png) | ![Inner race, outer race and snap cage in print layout](bearing-generator/views/print.png) |
 
 ## Quick start
 
