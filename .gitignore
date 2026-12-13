@@ -1,0 +1,4 @@
+/target/
+/package/target/
+/bearing-generator/*.wasm
+/*.zip
