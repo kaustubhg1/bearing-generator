@@ -49,6 +49,8 @@ Turn on **Advanced settings** for manual race dimensions, lip opening and printe
 
 ## Tune for your printer
 
+A **0.2 mm nozzle** is recommended for printing the bearing cage. A **0.4 mm nozzle** should also work.
+
 The plugin adds Clearance Offset to each value under **Base clearances per side**. Leave the offset at 0 to adjust these gaps individually.
 
 | Setting | Default | When to change it |
