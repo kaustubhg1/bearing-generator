@@ -13,7 +13,9 @@
         "height": 8.08,
         "washer_thickness": 2.6,
         "cage_thickness": 1.6,
-        "cage_opening_diameter": 3.8
+        "cage_opening_diameter": 3.8,
+        "seat_radius": 3.2,
+        "contact_diameter": 3.9
       }
     }
   }

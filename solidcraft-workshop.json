@@ -3,7 +3,7 @@
   "id": "bearing-generator",
   "name": "Bearing Generator",
   "kind": "plugin",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "licence": "Apache-2.0",
   "min_app_version": "0.61.0",
   "summary": "Generate printable deep-groove and thrust ball bearings with adjustable cages, clearances and preview visibility.",
@@ -18,7 +18,7 @@
   "permissions": [],
   "files": [
     {
-      "asset": "bearing-generator-0.3.3.zip",
+      "asset": "bearing-generator-0.3.4.zip",
       "role": "package"
     },
     {

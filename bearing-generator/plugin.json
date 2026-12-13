@@ -1,7 +1,7 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Generate 3D-printable Conrad deep-groove and single-direction thrust ball bearings with adjustable clearances and ball count. Conrad inspiration and assembly: https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"

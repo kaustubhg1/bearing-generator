@@ -1,5 +1,21 @@
 # Bearing Generator release notes
 
+## 0.3.4 · 13 December 2026
+
+### Changed
+
+- The thrust cage now uses a revolved circular arc in every pocket. This replaces the straight chamfer in v0.3.3. The ball is designed to ride on the concave face below the rim.
+- With 4 mm balls and the default 3.80 mm opening, the seat radius is 3.20 mm. Nominal contact lies about 0.19 mm below the top edge after the cage settles. **Cage opening diameter** still accepts 85–98% of the ball diameter.
+- Updated the SolidCraft assembly, printable 3MF, pocket section and gallery.
+
+### Using the update
+
+Install bearing-generator-0.3.4.zip. Choose **Thrust Ball Bearing → Cage only** with the same dimensions, ball count and clearance as your existing thrust bearing. The washers and deep-groove design are unchanged. Assemble with the wide pocket openings facing down.
+
+The default assembly and both opening limits for 3 mm balls passed CAD overlap checks. The three print meshes are closed. Physical contact, stress and wear depend on the print and have not been tested.
+
+[Illustrated guide](https://github.com/kaustubhg1/bearing-generator#thrust-ball-bearing)
+
 ## 0.3.3 · 13 December 2026
 
 ### Added

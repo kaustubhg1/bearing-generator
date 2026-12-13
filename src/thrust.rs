@@ -8,10 +8,11 @@ const CAGE: &str = "Thrust cage";
 
 struct CageSeat {
     throat: f64,
-    slope: f64,
     top: f64,
-    chamfer_end: f64,
-    chamfer_radius: f64,
+    radius: f64,
+    start: [f64; 2],
+    contact: [f64; 2],
+    end: [f64; 2],
     seating_travel: f64,
 }
 
@@ -31,23 +32,27 @@ impl CageSeat {
         }
         let throat = opening / 2.;
         let ball_radius = ball / 2.;
-        // The cone is tangent to the ball above its equator, between both edges.
+        // In radial section the ball and the larger concave arc are internally
+        // tangent. Their centres and the intended contact share a common normal.
         let contact_radius = (ball_radius + throat) / 2.;
         let contact_z = (ball_radius.powi(2) - contact_radius.powi(2)).sqrt();
-        let slope = contact_z / contact_radius;
-        let chamfer_radius =
-            (contact_radius + (contact_radius - throat).max(0.025 * ball)).min(pocket);
-
-        // Leave 0.02 mm normal clearance until the cage settles onto the balls.
         let seating_travel = 0.02 * ball_radius / contact_z;
-        let top = contact_z + (contact_radius - throat) / slope + seating_travel;
-        let chamfer_end = contact_z - (chamfer_radius - contact_radius) / slope + seating_travel;
+        let radius = 1.6 * ball_radius;
+        let cx = -0.6 * contact_radius;
+        let cz = seating_travel - 0.6 * contact_z;
+        let height = |r: f64| cz + (radius.powi(2) - (r - cx).powi(2)).sqrt();
+        // Extend beyond the upper face. Stop below the contact circle before
+        // the lower relief bore, keeping the cut monotone for printing.
+        let start_r = throat - 0.02 * ball_radius;
+        let end_r =
+            ball_radius + (0.20 * (ball_radius - throat)).min(0.65 * (pocket - ball_radius));
         Ok(Self {
             throat,
-            slope,
-            top,
-            chamfer_end,
-            chamfer_radius,
+            top: height(throat),
+            radius,
+            start: [start_r, height(start_r)],
+            contact: [contact_radius, contact_z + seating_travel],
+            end: [end_r, height(end_r)],
             seating_travel,
         })
     }
@@ -206,28 +211,23 @@ impl Bearing {
 
     fn cut_cage_seat(&self, bottom: f64) -> Result<()> {
         let seat = &self.seat;
-        let cutter_top = seat.top + 0.10;
         let cutter_bottom = bottom - 0.10;
-        let mut points = vec![
-            [0., cutter_top],
-            [seat.throat - seat.slope * 0.10, cutter_top],
-            [seat.chamfer_radius, seat.chamfer_end],
-        ];
-        // The wider lower bore clears the ball equator.
-        if self.pocket - seat.chamfer_radius > 1e-9 {
-            points.push([self.pocket, seat.chamfer_end]);
-        }
-        points.extend([[self.pocket, cutter_bottom], [0., cutter_bottom]]);
-        let sketch = "Chamfered thrust pocket section";
+        let sketch = "Curved thrust pocket section";
         run(
             "sketch.create",
             json!({"name":sketch,"plane":"YZ","offset":self.pitch}),
         )?;
         let section = run(
             "sketch.line",
-            json!({"points":points,"closed":true,"infer":false}),
+            json!({"points":[seat.end,[self.pocket,seat.end[1]],
+                [self.pocket,cutter_bottom],[0.,cutter_bottom],[0.,seat.start[1]],seat.start],
+                "infer":false}),
         )?;
-        finish_profile(&[section])?;
+        let arc = run(
+            "sketch.arc.three_point",
+            json!({"start":seat.start,"through":seat.contact,"end":seat.end}),
+        )?;
+        finish_profile(&[section, arc])?;
         run(
             "solid.revolve",
             json!({"name":"Thrust ball pocket","sketch":sketch,
@@ -274,18 +274,18 @@ pub fn hints(p: &Value) -> Value {
     match Bearing::size(p) {
         Ok(b) => {
             let mut patch = json!({
-                "ball":{"hint":format!("{} balls · {:.2} mm assembled height", b.count, 2.*(b.land+b.washer))},
-                "clearance_offset":{"hint":format!("Ball to groove {:.2} mm · Ball to pocket {:.2} mm per side",
+                "ball":{"hint":format!("{} balls Â· {:.2} mm assembled height", b.count, 2.*(b.land+b.washer))},
+                "clearance_offset":{"hint":format!("Ball to groove {:.2} mm Â· Ball to pocket {:.2} mm per side",
                     b.groove-b.ball/2.,b.pocket-b.ball/2.)}
             });
             if p["advanced"] == true {
                 patch["ball_count"] = json!({"hint":format!("0 uses {} balls. Manual range is 3 to {}.",b.max_count,b.max_count)});
                 patch["cage_opening_diameter"] = json!({"hint":format!(
-                    "Opening Ø{:.2} mm for Ø{:.2} mm balls. 0 selects 95% automatically.",
+                    "Opening Ã˜{:.2} mm for Ã˜{:.2} mm balls. 0 selects 95% automatically.",
                     2. * b.seat.throat, b.ball)});
                 if p["washer_thickness"].as_f64().unwrap_or(0.) == 0. {
                     patch["washer_thickness"] =
-                        json!({"hint":format!("Auto · {:.2} mm per washer",b.washer)});
+                        json!({"hint":format!("Auto Â· {:.2} mm per washer",b.washer)});
                 }
             }
             patch
@@ -332,6 +332,7 @@ pub fn generate(p: &Value) -> Result<Value> {
         "height":2.*(bearing.land+bearing.washer),"race_clearance":bearing.groove-bearing.ball/2.,
         "pocket_clearance":bearing.pocket-bearing.ball/2.,
         "cage_opening_diameter":2.*bearing.seat.throat,"cage_seating_travel":bearing.seat.seating_travel,
+          "seat_radius":bearing.seat.radius,"contact_diameter":2.*bearing.seat.contact[0],
         "layout":layout}),
     )
 }

@@ -12,7 +12,7 @@ Design printable **Conrad deep-groove** and **single-direction thrust** ball bea
 
 ## Quick start
 
-1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.3.3.zip` release asset.
+1. In SolidCraft, open **Preferences → Plugins** and install or update `kaustubhg1/bearing-generator`. You can also install the `bearing-generator-0.3.4.zip` release asset.
 2. In an empty design, select **Model → Bearing Generator** and choose a **Bearing Type**.
 3. Enter **Outer diameter**, **Bore** and **Ball diameter**. Leave **Clearance Offset** at 0 for the original fit, or try **+0.10 mm** if the printed parts bind.
 4. Choose **Assembly** for the three parts, **Assembly with balls** to check the fit, **Print layout** for a flat 3MF export, or **Cage only** for a test print.
@@ -46,9 +46,9 @@ The default 40 × 20 mm bearing has sixteen 4 mm balls on a 30 mm pitch circle a
 2. Place the balls in the lower washer groove. Turn the cage over so its wide pockets face down and lower it onto the balls.
 3. Fit the upper washer groove down. Check by hand that the washers rotate freely.
 
-The narrow opening supports the cage on the balls. Each pocket has a chamfer designed to place contact on the sloped face, away from the sharp rim. Test the fit with **Cage only** before printing the full set.
+The narrow opening supports the cage on the balls. A revolved circular arc forms a concave seat in each pocket. For a 4 mm ball the arc radius is 3.20 mm. With the default 3.80 mm opening, the cage can settle about 0.09 mm onto the balls. Nominal contact is on a 3.90 mm circle about 0.19 mm below the rim. The gap at the rim is only about 0.004 mm in CAD, so layer lines and print tolerances can shift contact. Test the fit with **Cage only** before printing the full set.
 
-![Section through the chamfer and a 4 mm ball](images/thrust-seat.png)
+![SolidCraft section of a seated 4 mm ball on the left and the curved cage surface on the right](images/thrust-seat.png)
 
 ## Deep groove ball bearing
 
