@@ -8,7 +8,7 @@ Generate a Conrad deep groove ball bearing in SolidCraft. Choose the ring dimens
 
 ## Install and use
 
-1. In SolidCraft, open **Preferences → Plugins**. Install from GitHub using `kaustubhg1/bearing-generator`, or select the **bearing-generator-0.1.1.zip** release asset. Keep the ZIP intact.
+1. In SolidCraft, open **Preferences → Plugins**. Install from GitHub using `kaustubhg1/bearing-generator`, or select the **bearing-generator-0.1.2.zip** release asset. Keep the ZIP intact.
 2. Open an empty design. On the **Model** tab choose **Bearing Generator**. The command is also available under **Plugins**.
 3. Enter dimensions in millimetres. Use **Assembled · show reference balls** to check the fit and count, or **Print layout** to set all three printable bodies on the bed with at least 4 mm between them.
 4. Export the print layout as 3MF, or export each body as an STL. Supply loose balls of the specified diameter. For another size, undo the plugin operation and run it again, or use a new design.

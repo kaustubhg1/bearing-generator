@@ -1,7 +1,7 @@
 {
   "id": "bearing-generator",
   "name": "Bearing Generator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Generate printable Conrad deep groove ball bearings with two revolved races and a snap cage with spherical seats and rounded lips. Inspiration and assembly guide https://www.youtube.com/watch?v=NIIVZcgJWPs",
   "updates": {
     "github": "kaustubhg1/bearing-generator"
@@ -33,6 +33,7 @@
         "effect": "edit",
         "input_schema": {
           "type": "object",
+          "x-solidcraft-icon": "icons/bearing.svg",
           "x-solidcraft-field-order": "declared",
           "properties": {
             "D": {

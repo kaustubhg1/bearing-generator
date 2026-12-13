@@ -28,6 +28,7 @@ def main():
     output = ROOT / f"{manifest['id']}-{manifest['version']}.zip"
     files = [PLUGIN / "plugin.json", PLUGIN / manifest["runtime"]["module"]]
     files.extend(sorted((PLUGIN / "views").glob("*.png")))
+    files.extend(sorted((PLUGIN / "icons").glob("*.svg")))
     with zipfile.ZipFile(output, "w") as archive:
         for path in files:
             record = zipfile.ZipInfo(path.relative_to(PLUGIN).as_posix())
